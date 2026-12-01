@@ -287,6 +287,14 @@
 .tree-extent{position:relative;flex:none;overflow:hidden;overflow:clip;contain:layout paint}
 .tree-extent .tree-map{position:absolute;top:0;left:0;background:none;transform-origin:0 0}
 .tree-workspace .tree-scroll{border-color:#477583;isolation:isolate}
+/* Mobile chart: one pre-rendered texture; real buttons remain for touch and accessibility. */
+.tree-raster{display:none;position:absolute;inset:0;width:2200px;height:2100px;pointer-events:none}
+.tree-map.is-rasterized .tree-raster{display:block}
+.tree-map.is-rasterized .tree-lines,.tree-map.is-rasterized .tree-hub,.tree-map.is-rasterized .tree-caption{visibility:hidden}
+.tree-map.is-rasterized .tree-stop .tree-node,.tree-map.is-rasterized .tree-stop .tree-node:hover,.tree-map.is-rasterized .tree-stop .tree-node:active{background:none;border:0;box-shadow:none;opacity:1;transform:none;transition:none;color:transparent}
+.tree-map.is-rasterized .tree-stop .tree-node i{visibility:hidden}
+.tree-map.is-rasterized .tree-stop .tree-node[aria-pressed=true]{outline:2px solid #fff3bf;outline-offset:3px}
+
 .tree-workspace::after{content:'';position:absolute;inset:1px;z-index:2;pointer-events:none;border-radius:inherit;background:repeating-radial-gradient(ellipse at 50% 48%,transparent 0 116px,#80d5de0b 117px 118px,transparent 119px 175px),linear-gradient(120deg,transparent 20%,#9debe008 40%,transparent 55%);opacity:.7}
 .tree-toolbar .tree-nav button{transition:background .2s,border-color .2s,box-shadow .2s}
 .tree-toolbar .tree-nav button:hover{box-shadow:0 0 16px color-mix(in srgb,var(--jump) 25%,transparent)}
@@ -1498,9 +1506,10 @@ window.TidalCrewArt=(()=>{
   try{saved=T.load(localStorage.getItem(T.KEY));}catch{saved=T.newSave();storeOK=false;}
   let crewSort='rarity',crewOwnedOnly=false,confirmingNewGame=false,aimSource=null,treeZoom=1,treeGesture=null,pendingTreeInput=null,skipTreeClick=null,hatchJob=null,hatchSummary=null,hatchSummaryTimer=null;
   let mode='init',tab='research',bench='base',cfg=T.config(saved),run=null,lastResult=null,rocks=[],tip='',aim=null,pointer=null,tipTimer=0;
-  let time=0,lastFrame=null,fx=0,shake=0,pulses=[],shards=[],labels=[],sparks=[],noticeUntil=0;
+  let time=0,lastFrame=null,fx=0,shake=0,pulses=[],shards=[],labels=[],sparks=[],noticeUntil=0,framePending=false;
   let specimenPreviews={},v=null,hv=null,selectedNode=null,stageOrigin='home',crewFx=[],devices=[],demoKey=null,lastNodeTap=null,pressedTreeNode=null;
   const renderedTreeStates=new Map();
+  let treeRaster=null;
   const VFX=window.TidalCrewArt;
   const portraits=Object.fromEntries(Object.keys(CREW).map(k=>{const img=new Image();img.src=window.TIDAL_INLINE_PORTRAITS[k];return [k,img];}));
   const pad=n=>String(n).padStart(2,'0');
@@ -1531,6 +1540,7 @@ window.TidalCrewArt=(()=>{
       if(here==='home'){hv=fit(hero,true);paintHero();}
       if(here==='field'){v=fit(canvas);paintField();}
     }
+    if(!document.hidden&&(next==='home'||next==='run'||next==='cal'))scheduleFrame();
   }
   function renderField(){
     const cal=mode==='cal';
@@ -1611,6 +1621,62 @@ window.TidalCrewArt=(()=>{
     renderedTreeStates.set(key,state+'|'+sub);
     return '<div class="tree-stop '+(state==='locked'?'is-locked':'')+'" style="left:'+x+'px;top:'+y+'px;--node-tone:'+theme[tone]+'"><button class="tree-node '+state+'" data-node="'+key+'" aria-label="'+title+' · '+(state==='locked'?'前置节点未解锁':sub)+'" aria-disabled="'+(state==='locked')+'" aria-pressed="'+(key===selectedNode)+'" aria-controls="tree-detail"><i aria-hidden="true">'+icon+'</i></button><span class="tree-caption" aria-hidden="true">'+title+'<small>'+sub+'</small></span></div>';
   }
+  // On phones the entire chart is painted once into a single 1x bitmap. The
+  // original buttons remain above it as transparent, accessible hit targets.
+  // Panning and pinch-zoom therefore move one texture, not dozens of glows.
+  const treeSprites=new Map();
+  function treeSprite(tone,status,radius){
+    const key=tone+'|'+status+'|'+radius;if(treeSprites.has(key))return treeSprites.get(key);
+    const sprite=document.createElement('canvas');sprite.width=96;sprite.height=96;
+    const g=sprite.getContext('2d');if(!g)return null;
+    const locked=status==='locked',col=locked?'#73828b':theme[tone],x=48,y=48;
+    if(status==='ready'){g.shadowColor=col;g.shadowBlur=13;}
+    const bg=g.createRadialGradient(x-8,y-10,1,x,y,radius);
+    bg.addColorStop(0,locked?'#53616a':col);bg.addColorStop(.26,locked?'#384953':'#21414b');bg.addColorStop(1,'#0a2431');
+    g.globalAlpha=locked?.5:1;g.fillStyle=bg;g.strokeStyle=col;g.lineWidth=status==='ready'?2.5:1.5;
+    g.beginPath();g.arc(x,y,radius,0,Math.PI*2);g.fill();g.stroke();g.shadowBlur=0;
+    g.strokeStyle=locked?'#182830':'#143947';g.lineWidth=4;g.beginPath();g.arc(x,y,radius-5,0,Math.PI*2);g.stroke();
+    if(status==='max'){g.strokeStyle=col;g.lineWidth=1;g.beginPath();g.arc(x,y,radius-3,0,Math.PI*2);g.stroke();}
+    treeSprites.set(key,sprite);return sprite;
+  }
+  function drawTreeRaster(){
+    if(!treeRaster)return;
+    const {ctx:g,canvas:surface,radius}=treeRaster;
+    g.clearRect(0,0,surface.width,surface.height);
+    const roots=['power','radius','rate','nursery','berth'],links=[...roots.map(key=>['hub',key]),...T.treeLinks()];
+    g.lineWidth=3;g.globalAlpha=.78;
+    for(const [parent,key] of links){
+      const a=parent==='hub'?T.TREE_HUB:treePos(parent),b=treePos(key),p=T.treeLine(a,b,parent==='hub'?43:32,39);
+      g.strokeStyle=theme[b.tone];g.fillStyle=theme[b.tone];
+      g.beginPath();g.moveTo(p.x1,p.y1);g.lineTo(p.x2,p.y2);g.stroke();
+      const angle=Math.atan2(p.y2-p.y1,p.x2-p.x1),size=10;
+      g.beginPath();g.moveTo(p.x2,p.y2);g.lineTo(p.x2-size*Math.cos(angle-.48),p.y2-size*Math.sin(angle-.48));g.lineTo(p.x2-size*Math.cos(angle+.48),p.y2-size*Math.sin(angle+.48));g.closePath();g.fill();
+    }
+    g.globalAlpha=1;g.textAlign='center';g.textBaseline='middle';
+    const hub=T.TREE_HUB;g.fillStyle='#194e57';g.strokeStyle='#a6fbe7';g.lineWidth=2;g.beginPath();g.arc(hub.x,hub.y,41,0,Math.PI*2);g.fill();g.stroke();
+    g.fillStyle='#d5fff3';g.font='30px sans-serif';g.fillText('✺',hub.x,hub.y-4);g.font='700 11px sans-serif';g.fillText('孵化所',hub.x,hub.y+21);
+    for(const n of treeItems){
+      const r=RESEARCH[n.key],o=T.offer(saved,n.key),locked=o.status==='locked';
+      const sub=o.status==='max'?'已满级':r.levels?'Lv.'+(r.levels[0]===0?o.lv:o.lv+1):'研究';
+      const sprite=treeSprite(n.tone,o.status,radius);if(sprite)g.drawImage(sprite,n.x-48,n.y-48);
+      g.globalAlpha=locked?.52:1;g.fillStyle=locked?'#a5b3b9':theme[n.tone];g.font=(radius===27?'24':'29')+'px sans-serif';g.fillText(r.icon,n.x,n.y+1);
+      g.font='12px "Microsoft YaHei", "PingFang SC", sans-serif';g.fillStyle=locked?'#829099':'#e4f5f3';g.fillText(r.name,n.x,n.y+radius+12);
+      g.font='10px sans-serif';g.fillStyle=locked?'#829099':theme[n.tone];g.fillText(sub,n.x,n.y+radius+27);g.globalAlpha=1;
+    }
+  }
+  function initTreeRaster(sc){
+    treeRaster=null;
+    if(!matchMedia('(pointer:coarse), (max-width:700px), (max-height:500px) and (orientation:landscape)').matches)return;
+    const map=sc?.firstElementChild?.firstElementChild,surface=map?.querySelector('.tree-raster');
+    if(!surface)return;
+    try{
+      const ctx=surface.getContext('2d');if(!ctx)return;
+      surface.width=TREE_WIDTH;surface.height=TREE_HEIGHT;
+      const compact=matchMedia('(max-width:700px), (max-height:500px) and (orientation:landscape)').matches;
+      treeRaster={canvas:surface,ctx,radius:compact?27:31};
+      drawTreeRaster();map.classList.add('is-rasterized');
+    }catch{treeRaster=null;} // Retain the ordinary interactive chart if allocation fails.
+  }
   function renderTreeDetail(){
     const box=$('tree-detail');if(!box)return;box.hidden=!selectedNode;
     if(pressedTreeNode?.dataset.node!==selectedNode){
@@ -1634,7 +1700,7 @@ window.TidalCrewArt=(()=>{
     const links=all.map(([parent,key])=>{const a=parent==='hub'?T.TREE_HUB:treePos(parent),b=treePos(key),p=T.treeLine(a,b,parent==='hub'?43:32,39);
       return '<path d="M'+p.x1+' '+p.y1+' L'+p.x2+' '+p.y2+'" style="stroke:'+theme[b.tone]+'" marker-end="url(#tree-arrow)"/>';
     }).join('');
-    return '<p class="lab-intro">从孵化所向外展开，每个研究只依赖连线上的上一个节点。单击查看 · 双击加点；滚轮 / 双指缩放，按住拖动。</p><div class="tree-toolbar"><nav class="tree-nav" aria-label="定位研究分支">'+branchNav.map(([name,k])=>'<button class="plain" data-tree-jump="'+k+'" style="--jump:'+theme[treePos(k).tone]+'">'+name+'</button>').join('')+'</nav>'+diveButton+'</div><div class="tree-workspace"><div class="tree-frame-wave" aria-hidden="true"><svg viewBox="0 0 1000 600" preserveAspectRatio="none"><defs><linearGradient id="tidal-contour-color" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#a4fff2"/><stop offset=".45" stop-color="#55dce8"/><stop offset=".72" stop-color="#78bfff"/><stop offset="1" stop-color="#b5fff1"/></linearGradient></defs><path class="tree-wave-line tree-wave-halo" d="M 28 10 C 92 0 160 22 230 10 S 365 0 435 11 S 570 21 640 10 S 840 0 972 10 C 982 10 990 18 990 28 C 998 92 982 158 990 224 S 998 356 990 424 S 998 520 990 572 C 990 582 982 590 972 590 C 900 600 830 578 760 590 S 625 600 555 589 S 420 579 350 590 S 150 600 28 590 C 18 590 10 582 10 572 C 2 508 18 442 10 376 S 2 244 10 176 S 2 80 10 28 C 10 18 18 10 28 10 Z"/><path class="tree-wave-line tree-wave-line-late tree-wave-halo" d="M 34 16 C 102 25 168 3 238 16 S 373 26 443 15 S 578 4 648 16 S 846 24 966 16 C 979 16 984 21 984 34 C 978 98 996 164 984 230 S 976 362 984 430 S 976 522 984 566 C 984 579 979 584 966 584 C 896 575 830 597 760 584 S 625 574 555 585 S 420 595 350 584 S 152 576 34 584 C 21 584 16 579 16 566 C 24 502 6 436 16 370 S 24 238 16 170 S 24 78 16 34 C 16 21 21 16 34 16 Z"/><path class="tree-wave-line" d="M 28 10 C 92 0 160 22 230 10 S 365 0 435 11 S 570 21 640 10 S 840 0 972 10 C 982 10 990 18 990 28 C 998 92 982 158 990 224 S 998 356 990 424 S 998 520 990 572 C 990 582 982 590 972 590 C 900 600 830 578 760 590 S 625 600 555 589 S 420 579 350 590 S 150 600 28 590 C 18 590 10 582 10 572 C 2 508 18 442 10 376 S 2 244 10 176 S 2 80 10 28 C 10 18 18 10 28 10 Z"/><path class="tree-wave-line tree-wave-line-late" d="M 34 16 C 102 25 168 3 238 16 S 373 26 443 15 S 578 4 648 16 S 846 24 966 16 C 979 16 984 21 984 34 C 978 98 996 164 984 230 S 976 362 984 430 S 976 522 984 566 C 984 579 979 584 966 584 C 896 575 830 597 760 584 S 625 574 555 585 S 420 595 350 584 S 152 576 34 584 C 21 584 16 579 16 566 C 24 502 6 436 16 370 S 24 238 16 170 S 24 78 16 34 C 16 21 21 16 34 16 Z"/></svg></div><aside id="tree-detail" class="tree-detail" aria-labelledby="tree-detail-title" aria-live="polite" hidden></aside><div class="tree-scroll" id="tree-scroll" role="region" tabindex="0" aria-label="研究节点图，可拖动和缩放"><div class="tree-extent"><div class="tree-map"><svg class="tree-lines" viewBox="0 0 '+TREE_WIDTH+' '+TREE_HEIGHT+'" aria-hidden="true"><defs><marker id="tree-arrow" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto"><path d="M0 0 L7 3.5 L0 7 Z" style="fill:#b4e9df;stroke:none;opacity:1"/></marker></defs>'+links+'</svg><div class="tree-hub" aria-label="研究起点">✺<small>孵化所</small></div>'+treeItems.map(treeNode).join('')+'</div></div></div></div>';
+    return '<p class="lab-intro">从孵化所向外展开，每个研究只依赖连线上的上一个节点。单击查看 · 双击加点；滚轮 / 双指缩放，按住拖动。</p><div class="tree-toolbar"><nav class="tree-nav" aria-label="定位研究分支">'+branchNav.map(([name,k])=>'<button class="plain" data-tree-jump="'+k+'" style="--jump:'+theme[treePos(k).tone]+'">'+name+'</button>').join('')+'</nav>'+diveButton+'</div><div class="tree-workspace"><div class="tree-frame-wave" aria-hidden="true"><svg viewBox="0 0 1000 600" preserveAspectRatio="none"><defs><linearGradient id="tidal-contour-color" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#a4fff2"/><stop offset=".45" stop-color="#55dce8"/><stop offset=".72" stop-color="#78bfff"/><stop offset="1" stop-color="#b5fff1"/></linearGradient></defs><path class="tree-wave-line tree-wave-halo" d="M 28 10 C 92 0 160 22 230 10 S 365 0 435 11 S 570 21 640 10 S 840 0 972 10 C 982 10 990 18 990 28 C 998 92 982 158 990 224 S 998 356 990 424 S 998 520 990 572 C 990 582 982 590 972 590 C 900 600 830 578 760 590 S 625 600 555 589 S 420 579 350 590 S 150 600 28 590 C 18 590 10 582 10 572 C 2 508 18 442 10 376 S 2 244 10 176 S 2 80 10 28 C 10 18 18 10 28 10 Z"/><path class="tree-wave-line tree-wave-line-late tree-wave-halo" d="M 34 16 C 102 25 168 3 238 16 S 373 26 443 15 S 578 4 648 16 S 846 24 966 16 C 979 16 984 21 984 34 C 978 98 996 164 984 230 S 976 362 984 430 S 976 522 984 566 C 984 579 979 584 966 584 C 896 575 830 597 760 584 S 625 574 555 585 S 420 595 350 584 S 152 576 34 584 C 21 584 16 579 16 566 C 24 502 6 436 16 370 S 24 238 16 170 S 24 78 16 34 C 16 21 21 16 34 16 Z"/><path class="tree-wave-line" d="M 28 10 C 92 0 160 22 230 10 S 365 0 435 11 S 570 21 640 10 S 840 0 972 10 C 982 10 990 18 990 28 C 998 92 982 158 990 224 S 998 356 990 424 S 998 520 990 572 C 990 582 982 590 972 590 C 900 600 830 578 760 590 S 625 600 555 589 S 420 579 350 590 S 150 600 28 590 C 18 590 10 582 10 572 C 2 508 18 442 10 376 S 2 244 10 176 S 2 80 10 28 C 10 18 18 10 28 10 Z"/><path class="tree-wave-line tree-wave-line-late" d="M 34 16 C 102 25 168 3 238 16 S 373 26 443 15 S 578 4 648 16 S 846 24 966 16 C 979 16 984 21 984 34 C 978 98 996 164 984 230 S 976 362 984 430 S 976 522 984 566 C 984 579 979 584 966 584 C 896 575 830 597 760 584 S 625 574 555 585 S 420 595 350 584 S 152 576 34 584 C 21 584 16 579 16 566 C 24 502 6 436 16 370 S 24 238 16 170 S 24 78 16 34 C 16 21 21 16 34 16 Z"/></svg></div><aside id="tree-detail" class="tree-detail" aria-labelledby="tree-detail-title" aria-live="polite" hidden></aside><div class="tree-scroll" id="tree-scroll" role="region" tabindex="0" aria-label="研究节点图，可拖动和缩放"><div class="tree-extent"><div class="tree-map"><canvas class="tree-raster" aria-hidden="true"></canvas><svg class="tree-lines" viewBox="0 0 '+TREE_WIDTH+' '+TREE_HEIGHT+'" aria-hidden="true"><defs><marker id="tree-arrow" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto"><path d="M0 0 L7 3.5 L0 7 Z" style="fill:#b4e9df;stroke:none;opacity:1"/></marker></defs>'+links+'</svg><div class="tree-hub" aria-label="研究起点">✺<small>孵化所</small></div>'+treeItems.map(treeNode).join('')+'</div></div></div></div>';
   }
   function appliedResearch(key){
     const l=saved.levels,out=[];
@@ -1729,7 +1795,7 @@ window.TidalCrewArt=(()=>{
       }).join('')+(keys.length?'':'<p class="crew-empty">还没有获得伙伴，孵化生态舱后再来看看。</p>')+'</div>';
 
     }else html='<p class="lab-intro">奇妙的深海生物各有特性，优先点破能带出连锁或奖励的目标。</p><div class="lab-grid codex">'+Object.entries(TYPES).map(([key,m])=>'<article class="species"><div class="specimen-preview" style="--specimen-color:'+m.color+'"><img src="'+specimenPreview(key)+'" alt="'+m.name+'预览" loading="lazy"></div><h3>'+m.name+'</h3><small>外壳 '+T.shellHp(key,STAGES.findIndex(s=>s.kind===key||s.extra===key))+' 血量起 · 随关卡变化，本局固定</small><p>'+m.info.replace('一发即碎，','基础薄壳，').replace('双层壳；','厚壳；').replace('三层装甲；','厚重装甲；')+'</p></article>').join('')+'</div>';
-    $('lab-content').innerHTML=html;if(tab==='research'){const sc=$('tree-scroll');if(sc){if(sc.firstElementChild){const w=sc.clientWidth,h=sc.clientHeight;sizeTree(sc);sc.scrollTo(previousTreeScroll??Math.max(0,T.TREE_HUB.x*treeZoom-w/2),previousTreeY??Math.max(0,T.TREE_HUB.y*treeZoom-h/2));}}renderTreeDetail();}if(focus)$('lab-content').querySelector(focus)?.focus({preventScroll:true});
+    $('lab-content').innerHTML=html;treeRaster=null;if(tab==='research'){const sc=$('tree-scroll');if(sc){if(sc.firstElementChild){initTreeRaster(sc);const w=sc.clientWidth,h=sc.clientHeight;sizeTree(sc);sc.scrollTo(previousTreeScroll??Math.max(0,T.TREE_HUB.x*treeZoom-w/2),previousTreeY??Math.max(0,T.TREE_HUB.y*treeZoom-h/2));}}renderTreeDetail();}if(focus)$('lab-content').querySelector(focus)?.focus({preventScroll:true});
   }
   // Purchases update only changed nodes; the chart, scroll position and zoom stay intact.
   function refreshResearch(focus){
@@ -1750,7 +1816,7 @@ window.TidalCrewArt=(()=>{
       stop.classList.toggle('is-locked',o.status==='locked');
       const caption=stop.querySelector('.tree-caption small');if(caption)caption.textContent=sub;
     }
-    renderTreeDetail();
+    drawTreeRaster();renderTreeDetail();
     if(focus)content.querySelector(focus)?.focus({preventScroll:true});
   }
   function updateHud(){
@@ -1953,8 +2019,9 @@ window.TidalCrewArt=(()=>{
     for(const p of labels){const u=fx-p.at;if(u<0)continue;c.save();c.globalAlpha=Math.min(1,Math.max(0,(1-u/p.life)*1.7));c.textAlign='center';c.font='800 22px Microsoft YaHei,sans-serif';c.fillStyle=p.col;c.strokeStyle='#0b1b28';c.lineWidth=3;const yy=p.y-u*63;c.strokeText(p.text,p.x,yy);c.fillText(p.text,p.x,yy);c.restore();}
     if(aim&&mode!=='pause'){transform(c,v);A.aim(c,aim.x,aim.y,T.pulseSpec(cfg,run.shots+1).radius,time-run.fired>=cfg.rate&&time-run.lastFired>=.3-1e-9,cfg.focus,fx,reduced.matches);}
   }
+  function scheduleFrame(){if(!framePending){framePending=true;requestAnimationFrame(frame);}}
   function frame(ms){
-    applyTreeInput();
+    framePending=false;applyTreeInput();
     const wallTime=lastFrame===null?0:Math.max(0,(ms-lastFrame)/1000);lastFrame=ms;
     const elapsed=Math.min(.25,wallTime),dt=Math.min(.045,elapsed);
     if(!document.hidden&&mode!=='pause'){time+=elapsed;fx+=dt;shake*=Math.exp(-12*dt);}
@@ -1971,7 +2038,7 @@ window.TidalCrewArt=(()=>{
       if(noticeUntil&&fx>noticeUntil){noticeUntil=0;$('wave-callout').textContent='';}
       updateHud();paintField();
     }else if(!document.hidden&&mode==='home')paintHero();
-    requestAnimationFrame(frame);
+    if(!document.hidden&&(mode==='home'||mode==='run'||mode==='cal'))scheduleFrame();
   }
   function point(e){const b=canvas.getBoundingClientRect();return {x:(e.clientX-b.left-v.dx)/v.s,y:(e.clientY-b.top-v.dy)/v.s};}
   const canAim=()=>!!v&&!demoKey&&(mode==='cal'||mode==='run');
@@ -1993,7 +2060,7 @@ window.TidalCrewArt=(()=>{
   document.addEventListener('pointerdown',()=>{if(!saved.muted)Audio.wake();},{capture:true,passive:true});
   document.addEventListener('keydown',()=>{if(!saved.muted)Audio.wake();},{capture:true});
   $('pause').addEventListener('click',pause);$('extract').addEventListener('click',()=>{if(mode==='run')finish();});
-  document.addEventListener('visibilitychange',()=>{lastFrame=null;if(document.hidden)pause();syncMusic();});
+  document.addEventListener('visibilitychange',()=>{lastFrame=null;if(document.hidden)pause();else if(mode==='home'||mode==='run'||mode==='cal')scheduleFrame();syncMusic();});
   window.addEventListener('keydown',e=>{if(confirmingNewGame){if(e.key==='Escape'){e.preventDefault();closeNewGame();}else if(e.key==='Tab'){const first=$('cancel-new-game'),last=$('confirm-new-game');if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}return;}if(e.key!=='Escape')return;if(mode==='run')pause();else if(mode==='pause')selectScreen('run');else if(mode==='cal'&&demoKey)backToCrew();else if(mode==='stages')backFromStages();else if(mode==='lab'&&selectedNode)closeTreeDetail();else if(mode==='cal'||mode==='lab')home();});
   function uiBurst(button){const box=button.getBoundingClientRect(),el=document.createElement('span');el.className='ui-burst';el.style.left=(box.left+box.width/2)+'px';el.style.top=(box.top+box.height/2)+'px';document.body.appendChild(el);setTimeout(()=>el.remove(),700);}
   const labContent=$('lab-content');
@@ -2030,12 +2097,12 @@ window.TidalCrewArt=(()=>{
     const sc=g.sc,point=treePoint(e);
     if(g.points.size===2){
       pendingTreeInput??={sc,from:treePinch(g.points)};
-      g.points.set(e.pointerId,point);pendingTreeInput.to=treePinch(g.points);return;
+      g.points.set(e.pointerId,point);pendingTreeInput.to=treePinch(g.points);scheduleFrame();return;
     }
     g.points.set(e.pointerId,point);
     const dx=point.x-g.anchor.x,dy=point.y-g.anchor.y;
     if(!g.dragging){if(Math.hypot(dx,dy)<5)return;beginTreeDrag(g);}
-    pendingTreeInput??={sc,dx:0,dy:0};pendingTreeInput.dx+=dx;pendingTreeInput.dy+=dy;g.anchor=point;
+    pendingTreeInput??={sc,dx:0,dy:0};pendingTreeInput.dx+=dx;pendingTreeInput.dy+=dy;g.anchor=point;scheduleFrame();
   });
   function endTreePointer(e){
     const g=treeGesture;if(!g?.points.delete(e.pointerId))return;
@@ -2125,7 +2192,7 @@ window.TidalCrewArt=(()=>{
     }
   });
   const resize=new ResizeObserver(()=>{if(mode==='home'){hv=fit(hero,true);paintHero();}else if(field()){v=fit(canvas);if(v&&mode==='run')T.updateRocks(rocks,run.elapsed,reduced.matches,bounds(v));paintField();}});
-  resize.observe(hero);resize.observe(canvas);audioState();home();requestAnimationFrame(frame);
+  resize.observe(hero);resize.observe(canvas);audioState();home();
 })();
 
 
