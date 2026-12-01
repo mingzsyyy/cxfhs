@@ -376,6 +376,22 @@
   .stage-entry{min-width:0}.stage-entry strong,.stage-entry small{font-size:10px;line-height:1.25}
   .stage-actions{flex-direction:column;align-items:stretch;gap:3px}.stage-actions .boss-revive,.stage-actions .primary{width:100%;min-width:0;min-height:29px;margin:0;padding:4px 3px;font-size:9px;letter-spacing:-.03em}
 }
+
+/* Undiscovered lifeforms keep the same card footprint, with an anonymous outline only. */
+.species.is-unknown{min-height:210px;border-color:#36525d;background:#0b2430}
+.species.is-unknown .specimen-preview{margin-bottom:0;border-color:#405b65;background:radial-gradient(ellipse at center,#203b46,#0a222e 72%)}
+.species.is-unknown .specimen-preview img{opacity:.76;filter:grayscale(1)}
+/* Affordability is readable even against bright branches; only ready nodes glow. */
+.tree-stop .tree-node.ready{border-color:#e5fff7;box-shadow:inset 0 0 0 4px #0b1d2880,inset 0 0 12px color-mix(in srgb,var(--node-tone) 44%,transparent),0 0 0 3px color-mix(in srgb,var(--node-tone) 85%,white),0 0 21px 6px color-mix(in srgb,var(--node-tone) 76%,transparent)}
+@media (pointer:coarse),(max-width:700px),(max-height:500px) and (orientation:landscape){.tree-stop .tree-node.ready{box-shadow:inset 0 0 0 4px #0b1d2880,0 0 0 3px color-mix(in srgb,var(--node-tone) 85%,white),0 0 12px 3px color-mix(in srgb,var(--node-tone) 72%,transparent)}}
+.tree-map.is-rasterized .tree-stop .tree-node.ready{background:none;border:0;box-shadow:none;color:transparent}
+
+/* A single traveling glint marks purchasable research, including raster-backed phone nodes. */
+.tree-stop .tree-node.ready{position:relative;isolation:isolate}
+.tree-stop .tree-node.ready::after{content:"";position:absolute;inset:-1px;z-index:2;padding:2px;border-radius:inherit;background:conic-gradient(from 0deg,transparent 0deg 284deg,color-mix(in srgb,var(--node-tone) 26%,transparent) 307deg,color-mix(in srgb,var(--node-tone) 72%,white) 331deg,#fff 344deg,color-mix(in srgb,var(--node-tone) 64%,white) 352deg,transparent 360deg);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;filter:drop-shadow(0 0 2px color-mix(in srgb,var(--node-tone) 82%,transparent));pointer-events:none;animation:tree-ready-orbit 3.2s linear infinite}
+@keyframes tree-ready-orbit{to{transform:rotate(1turn)}}
+.tree-map.is-rasterized .tree-stop .tree-node.ready::after{inset:-1px;padding:2px}
+@media(prefers-reduced-motion:reduce){.tree-stop .tree-node.ready::after{animation:none;opacity:.85;transform:none;will-change:auto}}
 </style></head>
 <body><div class="shell">
 <header class="mast"><div class="brand"><span class="logo" aria-hidden="true"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="14"/><circle cx="20" cy="20" r="8"/><circle cx="20" cy="20" r="2"/><path d="M20 20 33 8M4 20h5m22 0h5M20 4v5m0 22v5"/></svg></span><span><strong>潮汐孵化所</strong><small>TIDAL HATCHERY</small></span></div><div class="mast-mark"><i></i><span id="system-label">深海打捞站 / DOCK 01</span></div><div class="audio-controls"><button class="square sound" id="music" type="button" aria-label="关闭配乐" aria-pressed="false" title="关闭配乐">♫</button><button class="square sound" id="audio" type="button" aria-label="静音" aria-pressed="false" title="静音">◖))</button></div></header>
@@ -439,24 +455,24 @@
     tidalflow:{name:'丰潮涌入',icon:'≋',cost:[300],points:2,requires:{bloom:1},desc:'加快泡泡补充速度。'},
     harvest:{name:'珍品精炼',icon:'✧',cost:[240],points:2,requires:{dividends:1},desc:'稀有泡泡额外掉落珍珠。'},
     incubator:{name:'胚体稳存',icon:'⬡',cost:[360],points:2,requires:{rescue:1},desc:'提高额外生态舱回收率。'},
-    quickassist:{name:'协同节奏',icon:'♫',cost:[240],points:2,requires:{berth:1},desc:'伙伴协同更频繁，自动攻击更快。'},
+    quickassist:{name:'协同节奏',icon:'♫',cost:[240],points:2,requires:{berth:1},desc:'所有伙伴自动攻击间隔缩短 20%。'},
     assistpower:{name:'伙伴蓄能',icon:'✹',cost:[360],points:2,requires:{quickassist:1},desc:'提高伙伴攻击伤害。'},
     hatchluck:{name:'生命共鸣',icon:'✧',cost:[180,340,620,1050,1680],points:1,requires:{berth:1},levels:[0,1,2,3,4,5],display:['高品质 40%','高品质 44%','高品质 48%','高品质 52%','高品质 56%','高品质 60%'],desc:'每级提高稀有及以上伙伴的孵化概率。'},
     bond:{name:'伴航协击',icon:'✣',cost:[340],points:2,requires:{berth:1},desc:'每次命中获得伙伴协同冲击。'},
   };
   const CREW={
-    ray:{name:'回声鳐',kind:'跟击 · 扇形',rarity:'普通',color:'#75f1ee',skill:'翼流斩',delay:.29,effect:'每第 2 发，以落点为起点扫向附近目标。',stats:lv=>({range:120+lv*10,radius:92+lv*9,power:2.5+(lv-1)*.5,limit:3+lv})},
-    seahorse:{name:'棘冠海马',kind:'跟击 · 穿刺',rarity:'普通',color:'#74e7c5',skill:'海棘穿刺',delay:.34,effect:'每第 3 发，追击声波范围内血量最高的目标。',stats:lv=>({range:170+lv*12,power:3+(lv-1)*.6})},
-    crab:{name:'钻壳蟹',kind:'跟击 · 单体',rarity:'普通',color:'#ffae78',skill:'裂甲钻',delay:.36,effect:'每第 3 发，冲向声波范围内仍存活的最厚目标。',stats:lv=>({range:170+lv*12,power:4+(lv-1)*.8})},
-    jelly:{name:'灯笼水母',kind:'控场 · 聚拢',rarity:'稀有',color:'#dca5ff',skill:'引潮涡',delay:.27,effect:'每第 3 发，把附近目标拖向落点并造成少量伤害。',stats:lv=>({range:159+lv*14,radius:145+lv*14,limit:5+lv,pull:.58+lv*.055,power:.3+(lv-1)*.1})},
-    cuttle:{name:'幻光乌贼',kind:'自动 · 范围',rarity:'稀有',color:'#7fdcff',skill:'幻鳞爆闪',delay:.42,effect:'自动锁定高血量目标，释放小范围光爆。',stats:lv=>({period:4.6-lv*.3,range:430+lv*20,radius:72+lv*6,power:3+(lv-1)*.6})},
-    angler:{name:'提灯鮟鱇',kind:'自动 · 点射',rarity:'稀有',color:'#ffe087',skill:'磷火射线',delay:.26,effect:'自动锁定较易击破的目标，击破可额外获得珍珠。',stats:lv=>({range:430+lv*20,power:2.5+(lv-1)*.5,bonus:lv+3,period:4-lv*.25})},
-    octo:{name:'墨墨章鱼',kind:'自动 · 巡猎',rarity:'史诗',color:'#ff8eb2',skill:'墨刃巡猎',delay:.45,effect:'自动巡猎场上剩余血量最高的目标，不需要点击。',stats:lv=>({period:4.2-lv*.3,range:430+lv*20,power:5+(lv-1)})},
-    whale:{name:'星海巨鲸',kind:'跟击 · 大范围',rarity:'传说',color:'#8dadff',skill:'深海鲸歌',water:'rings',delay:.52,effect:'每第 4 发，从落点荡开水波，伤害整圈目标。',stats:lv=>({radius:142+lv*14,power:3.5+(lv-1)*.7})},
-    shark:{name:'深渊锯鲨',kind:'自动 · 破甲',rarity:'史诗',color:'#c296ff',skill:'锯齿突袭',delay:.38,effect:'自动突袭剩余血量最高的目标。',stats:lv=>({period:4-lv*.25,range:430+lv*20,power:6+(lv-1)*1.2})},
-    orca:{name:'极夜虎鲸',kind:'跟击 · 贯穿',rarity:'传说',color:'#ffb76c',skill:'破浪水柱',water:'jet',delay:.38,effect:'每第 3 发，朝落点附近的厚壳喷出水柱，贯穿沿途目标。',stats:lv=>({range:170+lv*12,length:450+lv*28,width:42+lv*6,power:5.5+(lv-1)})},
-    mosa:{name:'沧海沧龙',kind:'自动 · 范围',rarity:'上古',color:'#64e4ff',skill:'海渊喷泉',water:'geyser',delay:.55,effect:'自动在厚壳下引爆喷泉，伤害周围目标。',stats:lv=>({period:4.8-lv*.3,range:430+lv*20,radius:88+lv*9,power:6+(lv-1)*1.2})},
-    dragon:{name:'苍渊龙',kind:'跟击 · 扇形',rarity:'上古',color:'#d9a5ff',skill:'苍龙潮息',water:'fan',delay:.5,effect:'每第 3 发，从落点朝最近目标扫出扇形巨浪。',stats:lv=>({radius:172+lv*15,spread:Math.PI/3,power:5+(lv-1)})}
+    ray:{name:'回声鳐',kind:'自动 · 扇形',rarity:'普通',color:'#75f1ee',skill:'翼流斩',delay:.29,effect:'自动锁定密集目标，释放扇形翼流。',stats:lv=>({radius:105+lv*10,power:4.5+(lv-1)*.9,limit:4+lv,period:2.8-(lv-1)*.12})},
+    seahorse:{name:'棘冠海马',kind:'自动 · 穿刺',rarity:'普通',color:'#74e7c5',skill:'海棘穿刺',delay:.34,effect:'自动追击血量最高的目标。',stats:lv=>({range:480+lv*12,power:6+(lv-1)*1.2,period:2.8-(lv-1)*.12})},
+    crab:{name:'钻壳蟹',kind:'自动 · 单体',rarity:'普通',color:'#ffae78',skill:'裂甲钻',delay:.36,effect:'自动冲向血量最高的目标，专攻厚壳。',stats:lv=>({range:480+lv*12,power:8+(lv-1)*1.6,period:3-(lv-1)*.12})},
+    jelly:{name:'灯笼水母',kind:'自动 · 聚拢',rarity:'稀有',color:'#dca5ff',skill:'引潮涡',delay:.27,effect:'自动聚拢附近目标并造成少量伤害。',stats:lv=>({radius:155+lv*14,limit:6+lv,pull:.58+lv*.055,power:.3+(lv-1)*.3,period:2.3-(lv-1)*.1})},
+    cuttle:{name:'幻光乌贼',kind:'自动 · 范围',rarity:'稀有',color:'#7fdcff',skill:'幻鳞爆闪',delay:.42,effect:'自动锁定高血量目标，释放范围光爆。',stats:lv=>({period:2.9-(lv-1)*.12,range:480+lv*12,radius:86+lv*7,power:5+(lv-1)})},
+    angler:{name:'提灯鮟鱇',kind:'自动 · 点射',rarity:'稀有',color:'#ffe087',skill:'磷火射线',delay:.26,effect:'自动锁定较易击破的目标，击破可额外获得珍珠。',stats:lv=>({range:480+lv*12,power:4.5+(lv-1)*.9,bonus:lv+3,period:2.5-(lv-1)*.1})},
+    octo:{name:'墨墨章鱼',kind:'自动 · 巡猎',rarity:'史诗',color:'#ff8eb2',skill:'墨刃巡猎',delay:.45,effect:'自动巡猎场上剩余血量最高的目标。',stats:lv=>({period:2.7-(lv-1)*.11,range:480+lv*12,power:8+(lv-1)*1.5})},
+    whale:{name:'星海巨鲸',kind:'自动 · 大范围',rarity:'传说',color:'#8dadff',skill:'深海鲸歌',water:'rings',delay:.52,effect:'自动瞄准密集目标，荡开大范围水波。',stats:lv=>({radius:155+lv*14,power:6.5+(lv-1)*1.3,period:3.4-(lv-1)*.13})},
+    shark:{name:'深渊锯鲨',kind:'自动 · 破甲',rarity:'史诗',color:'#c296ff',skill:'锯齿突袭',delay:.38,effect:'自动突袭剩余血量最高的目标。',stats:lv=>({period:2.7-(lv-1)*.11,range:480+lv*12,power:10+(lv-1)*2})},
+    orca:{name:'极夜虎鲸',kind:'自动 · 贯穿',rarity:'传说',color:'#ffb76c',skill:'破浪水柱',water:'jet',delay:.38,effect:'自动朝厚壳喷出水柱，贯穿沿途目标。',stats:lv=>({range:480+lv*12,length:470+lv*28,width:48+lv*6,power:9+(lv-1)*1.8,period:3.3-(lv-1)*.12})},
+    mosa:{name:'沧海沧龙',kind:'自动 · 范围',rarity:'上古',color:'#64e4ff',skill:'海渊喷泉',water:'geyser',delay:.55,effect:'自动在厚壳下引爆喷泉，伤害周围目标。',stats:lv=>({period:3.4-(lv-1)*.13,range:480+lv*12,radius:100+lv*9,power:10+(lv-1)*2})},
+    dragon:{name:'苍渊龙',kind:'自动 · 扇形',rarity:'上古',color:'#d9a5ff',skill:'苍龙潮息',water:'fan',delay:.5,effect:'自动朝目标群扫出扇形巨浪。',stats:lv=>({radius:375+lv*15,spread:Math.PI/3,power:9+(lv-1)*1.8,period:3.5-(lv-1)*.13})}
   };
   // All combat uses hit points and damage, including fractional damage. These
   // values are also the single source of truth for the companion detail UI.
@@ -468,7 +484,7 @@
       return number(n)+(next?'→'+number(next[name]*factor):'')+unit;
     };
     const boost=mods.assistpower?1:0;
-    let text='伤害 '+number(current.power+boost);
+    let text='伤害 '+number(current.power+boost)+(next?' → '+number(next.power+boost):'');
     const extra=[];
     if(current.radius)extra.push('范围 '+value('radius','米'));
     if(current.range)extra.push((current.length?'索敌':'攻击范围')+' '+value('range','米'));
@@ -533,7 +549,7 @@
   const SPECIES_HP=Object.fromEntries(STAGES.flatMap(s=>s.extra?[[s.kind,s.hp],[s.extra,Math.max(2,s.hp-2)]]:[[s.kind,s.hp]]));
   const DEPTH_NAMES=['浅海','中海','深海'];
   function scoreDive({broken=0,thick=0}){return broken+thick*2;}
-  const newSave=()=>({version:7,cash:0,points:0,runs:0,pods:0,opened:0,tutorialDone:false,tutorialTarget:null,invested:0,best:STAGES.map(()=>0),cleared:STAGES.map(()=>false),bossDefeated:STAGES.map(()=>false),unlocked:0,selected:0,equipped:[],levels:Object.fromEntries(Object.keys(RESEARCH).map(k=>[k,0])),crew:Object.fromEntries(Object.keys(CREW).map(k=>[k,0])),fragments:Object.fromEntries(Object.keys(CREW).map(k=>[k,0])),muted:false,musicOff:false});
+  const newSave=()=>({version:8,seenSpecimens:{},cash:0,points:0,runs:0,pods:0,opened:0,tutorialDone:false,tutorialTarget:null,invested:0,best:STAGES.map(()=>0),cleared:STAGES.map(()=>false),bossDefeated:STAGES.map(()=>false),unlocked:0,selected:0,equipped:[],levels:Object.fromEntries(Object.keys(RESEARCH).map(k=>[k,0])),crew:Object.fromEntries(Object.keys(CREW).map(k=>[k,0])),fragments:Object.fromEntries(Object.keys(CREW).map(k=>[k,0])),muted:false,musicOff:false});
   const num=(v,max)=>Number.isFinite(v)?Math.max(0,Math.min(max,Math.floor(v))):0;
   function load(raw){
     const s=newSave();let d;try{d=JSON.parse(raw);}catch{return s;} if(!d||typeof d!=='object')return s;
@@ -554,6 +570,14 @@
       s.best=s.best.map((_,i)=>i<=s.unlocked?num(d.best?.[i],1000000):0);
       s.cleared=s.cleared.map((_,i)=>i<=s.unlocked&&(d.cleared?.[i]===true||s.best[i]>=STAGES[i].goal));
     }
+    if(d.version>=8&&d.seenSpecimens&&typeof d.seenSpecimens==='object'){
+      for(const key of Object.keys(TYPES))if(d.seenSpecimens[key]===true)s.seenSpecimens[key]=true;
+    }else if(!(d.version>=8)){
+      // The old format did not track encounters. Only infer species guaranteed
+      // by stages actually played; do not reveal random or extra encounters.
+      if(s.runs>0)s.seenSpecimens.pearl=true;
+      STAGES.forEach((stage,i)=>{if(s.cleared[i]||s.best[i]>0)s.seenSpecimens[stage.kind]=true;});
+    }
     // All legacy depth-specific pods become the same hatchable resource.
     s.pods=d.version>=6?num(d.pods,100000000):d.version>=3&&Array.isArray(d.podsByDepth)?d.podsByDepth.reduce((a,v)=>a+num(v,100000000),0):num(d.pods,100000000);
     s.tutorialDone=d.version>=6?d.tutorialDone===true:Object.values(s.crew).some(Boolean);
@@ -561,6 +585,13 @@
     const equipped=Array.isArray(d.equipped)?d.equipped:typeof d.equipped==='string'?[d.equipped]:[];
     s.equipped=[...new Set(equipped)].filter(k=>Object.hasOwn(CREW,k)&&s.crew[k]).slice(0,1+s.levels.berth);s.bossDefeated=s.bossDefeated.map((_,i)=>Object.hasOwn(BOSSES,i)&&d.bossDefeated?.[i]===true);s.muted=d.muted===true;s.musicOff=d.musicOff===true;
     return s;
+  }
+  function recordEncounters(s,rocks){
+    let changed=false;
+    for(const m of rocks){
+      if(!m.boss&&Object.hasOwn(TYPES,m.kind)&&!s.seenSpecimens[m.kind]){s.seenSpecimens[m.kind]=true;changed=true;}
+    }
+    return changed;
   }
   function config(s,mode='owned'){
     const l=mode==='base'?newSave().levels:mode==='preview'?{...newSave().levels,power:1,radius:1,rate:1}:s.levels;
@@ -710,11 +741,13 @@
     if(thick&&cfg.seismic)s.surge(thick,mods.faultline?130:82,mods.faultline?2:1,'seismic',1);
     const h=s.result();return {...h,spec,bondTarget:bondPower?targets[0]:null,refund:cfg.refund&&h.broken.length>=(mods.efficient?1:2)?(mods.efficient?.55:.4):0};
   }
-  const FOLLOW={ray:2,seahorse:3,crab:3,jelly:3,whale:4,orca:3,dragon:3},AUTO=['octo','angler','cuttle','shark','mosa'];
-  function assistStep(cfg,key){const step=FOLLOW[key];return step?Math.max(2,step-Number(!!cfg.mods?.quickassist)):0;}
+  // All companions act independently of taps; the empty follow-up API is kept
+  // for existing integrations but a player shot never triggers a companion.
+  const FOLLOW={},AUTO=Object.keys(CREW);
+  function assistStep(){return 0;}
   function patrolPeriod(cfg,key='octo'){return cfg.crew[key]&&AUTO.includes(key)?CREW[key].stats(cfg.crew[key]).period*(cfg.mods?.quickassist?.8:1):Infinity;}
-  function crewAutoSchedule(cfg){return Object.fromEntries(AUTO.filter(key=>cfg.crew[key]).map((key,i)=>[key,1+i*.45]));}
-  function shotAssists(cfg,shot,x,y,radius){return Object.keys(FOLLOW).filter(key=>cfg.crew[key]&&shot%assistStep(cfg,key)===0).map(key=>({key,x,y,radius,lv:cfg.crew[key],boost:!!cfg.mods?.assistpower}));}
+  function crewAutoSchedule(cfg){return Object.fromEntries(AUTO.filter(key=>cfg.crew[key]).map((key,i)=>[key,1+i*.3]));}
+  function shotAssists(){return [];}
   function patrol(cfg,now,_lastShot,due,key='octo'){
     if(!AUTO.includes(key)||!cfg.crew[key]||now<due)return null;
     return {key,lv:cfg.crew[key],x:W/2,y:H/2,radius:Infinity,auto:true,boost:!!cfg.mods?.assistpower};
@@ -737,20 +770,44 @@
       const origin=action.origin??{x:W/2,y:H-44};
       const candidates=sorted(Math.max(shotRadius,stats.range),(a,b)=>b.hp-a.hp||distance(a,x,y)-distance(b,x,y));
       const anchor=candidates.find(m=>distance(m,origin.x,origin.y)<=stats.length);
-      const aim=anchor??{x,y};
+      if(!anchor)return null;
+      const aim=anchor;
       Object.assign(water,origin,{angle:Math.atan2(aim.y-origin.y,aim.x-origin.x),width:stats.width,length:stats.length});
     }else if(kind==='geyser'){
       track=sorted(stats.range,(a,b)=>b.hp-a.hp||distance(a,x,y)-distance(b,x,y))[0];if(!track)return null;
       Object.assign(water,{x:track.x,y:track.y});
     }else if(kind==='fan'){
-      const anchor=sorted(stats.radius).find(m=>distance(m,x,y)>.5);
-      Object.assign(water,{angle:anchor?Math.atan2(anchor.y-y,anchor.x-x):-Math.PI/2,spread:stats.spread});
+      const origin=action.auto?(action.origin??{x:W/2,y:H-44}):{x,y};
+      const anchor=action.auto?{x,y}:sorted(stats.radius).find(m=>distance(m,x,y)>.5);
+      Object.assign(water,origin,{angle:anchor?Math.atan2(anchor.y-origin.y,anchor.x-origin.x):-Math.PI/2,spread:stats.spread});
     }
     return {key,x:water.x,y:water.y,track,stats,water,delay:CREW[key].delay};
   }
   function planAssist(rocks,action,excluded=new Set()){
-    const {key,lv,x,y,radius:shotRadius}=action,stats=CREW[key].stats(lv);
+    const {key,lv}=action,stats=CREW[key].stats(lv);
     if(action.boost)stats.power++;
+    if(action.auto){
+      let candidates=rocks.filter(m=>!m.dead&&!excluded.has(m.id));
+      // Aim long-range attacks only at reachable targets, otherwise retry promptly.
+      if(CREW[key].water==='jet'||CREW[key].water==='fan'){
+        const origin=action.origin??{x:W/2,y:H-44};
+        const reach=CREW[key].water==='jet'?stats.length:stats.radius;
+        candidates=candidates.filter(m=>distance(m,origin.x,origin.y)<=reach);
+      }
+      if(!candidates.length)return null;
+      let anchor;
+      if(['ray','jelly','whale','dragon'].includes(key)){
+        const sample=candidates.slice(0,48),r=key==='dragon'?170:stats.radius;
+        anchor=sample.reduce((best,m)=>{
+          const count=sample.reduce((sum,n)=>sum+(distance(m,n.x,n.y)<=r?1:0),0);
+          return !best||count>best.count?{m,count}:best;
+        },null).m;
+      }else anchor=[...candidates].sort((a,b)=>key==='angler'?a.hp-b.hp:b.hp-a.hp)[0];
+      let x=anchor.x,y=anchor.y;
+      if(key==='ray'){const origin=action.origin??{x:W/2,y:H-40},dx=x-origin.x,dy=y-origin.y,len=Math.hypot(dx,dy)||1;x-=dx/len*35;y-=dy/len*35;}
+      action={...action,x,y,radius:Infinity};
+    }
+    const {x,y,radius:shotRadius}=action;
     const byDist=(a,b)=>distance(a,x,y)-distance(b,x,y);
     const sorted=(radius,cmp=byDist)=>available(rocks,x,y,radius).filter(m=>!excluded.has(m.id)).sort(cmp);
     if(CREW[key].water)return planWaterAssist(rocks,action,stats,sorted);
@@ -758,7 +815,7 @@
     if(key==='crab'||key==='seahorse')targets=sorted(Math.max(shotRadius,stats.range||stats.radius),(a,b)=>b.hp-a.hp||byDist(a,b)).slice(0,1);
     else if(key==='angler')targets=sorted(stats.range||stats.radius,(a,b)=>a.hp-b.hp||byDist(a,b)).slice(0,1);
     else if(key==='octo'||key==='shark'||key==='cuttle')targets=sorted(action.auto?(stats.range||Infinity):Math.max(shotRadius,stats.radius),(a,b)=>action.auto?b.hp-a.hp||byDist(a,b):(distance(a,x,y)<=shotRadius)-(distance(b,x,y)<=shotRadius)||b.hp-a.hp||byDist(a,b)).slice(0,1);
-    else if(key==='jelly')targets=sorted(stats.radius).filter(m=>distance(m,x,y)>24).slice(0,stats.limit);
+    else if(key==='jelly')targets=sorted(stats.radius).slice(0,stats.limit);
     else if(key==='ray'){
       const candidates=sorted(stats.radius),anchor=candidates[0];if(!anchor)return null;
       angle=Math.atan2(anchor.y-y,anchor.x-x);targets=candidates.filter(m=>distance(m,x,y)<20||Math.cos(Math.atan2(m.y-y,m.x-x)-angle)>=.38).slice(0,stats.limit);
@@ -864,7 +921,7 @@
   ].map(([key,x,y,tone])=>({key,x,y,tone}));
   function treeLinks(){return TREE_LAYOUT.flatMap(n=>{const parent=Object.keys(RESEARCH[n.key]?.requires||{})[0];return parent?[[parent,n.key]]:[];});}
   function treeLine(a,b,fromRadius=32,toRadius=39){const dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy),ux=dx/len,uy=dy/len;return {x1:a.x+ux*fromRadius,y1:a.y+uy*fromRadius,x2:b.x-ux*toRadius,y2:b.y-uy*toRadius};}
-  const api={W,H,REEF,KEY,caveWallPoints,specimenBounds,TREE_HUB,TREE_LAYOUT,treeLinks,treeLine,BRANCHES,RESEARCH,CREW,TYPES,STAGES,BOSSES,makeBoss,updateBoss,DEPTH_NAMES,scoreDive,recordClear,newSave,load,config,pulseSpec,offer,research,permit,unlock,claimBoss,reviveBoss,hatch,equip,crewUpgrade,RARITIES,RARITY_POOLS,hatchOdds,rock,spawn,targets,opening,wave,spawnConfig,speciesPool,updateRocks,shellHp,shellLayers:shellHp,random,shoot,shotAssists,assistStep,patrolPeriod,crewAutoSchedule,patrol,planAssist,resolveAssist,crewStats,FOLLOW,AUTO,swellSpec,devices,wavefront,pulseDevice,seedResonance,lootBonus,pickSpecies,recoverPod,updatePodProgress,settle};
+  const api={W,H,REEF,KEY,caveWallPoints,specimenBounds,TREE_HUB,TREE_LAYOUT,treeLinks,treeLine,BRANCHES,RESEARCH,CREW,TYPES,STAGES,BOSSES,makeBoss,updateBoss,DEPTH_NAMES,scoreDive,recordClear,newSave,load,recordEncounters,config,pulseSpec,offer,research,permit,unlock,claimBoss,reviveBoss,hatch,equip,crewUpgrade,RARITIES,RARITY_POOLS,hatchOdds,rock,spawn,targets,opening,wave,spawnConfig,speciesPool,updateRocks,shellHp,shellLayers:shellHp,random,shoot,shotAssists,assistStep,patrolPeriod,crewAutoSchedule,patrol,planAssist,resolveAssist,crewStats,FOLLOW,AUTO,swellSpec,devices,wavefront,pulseDevice,seedResonance,lootBonus,pickSpecies,recoverPod,updatePodProgress,settle};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.Tidal=api;
 })(typeof window!=='undefined'?window:globalThis);
 
@@ -1042,7 +1099,10 @@ window.TidalArt=(()=>{
   }
   function bossArt(c,m,t){
     const r=m.radius,flash=Math.max(0,1-(t-m.hit)*4);
-    c.save();c.translate(m.x,m.y);c.rotate(m.facing||0);c.scale(r,r);c.lineJoin='round';
+    const heading=m.facing||0,left=Math.cos(heading)<0;
+    // Mirror horizontally when swimming left; never rotate the creature upside down.
+    const tilt=left?(heading>0?heading-Math.PI:heading+Math.PI):heading;
+    c.save();c.translate(m.x,m.y);c.rotate(tilt);c.scale(left?-r:r,r);c.lineJoin='round';
     const glow=c.createRadialGradient(0,0,.15,0,0,1.7);glow.addColorStop(0,m.color+'55');glow.addColorStop(1,m.color+'00');c.fillStyle=glow;c.fillRect(-1.8,-1.8,3.6,3.6);
     ({2:bossShark,4:bossAngler,6:bossSquid,9:bossDragon}[m.bossStage]||bossShark)(c,m,t,flash);
     if(flash>0){c.globalAlpha=flash*.32;c.fillStyle=m.color;c.beginPath();c.ellipse(0,0,.56,.28,0,0,tau);c.fill();}
@@ -1627,14 +1687,15 @@ window.TidalCrewArt=(()=>{
   const treeSprites=new Map();
   function treeSprite(tone,status,radius){
     const key=tone+'|'+status+'|'+radius;if(treeSprites.has(key))return treeSprites.get(key);
-    const sprite=document.createElement('canvas');sprite.width=96;sprite.height=96;
+    const sprite=document.createElement('canvas');sprite.width=112;sprite.height=112;
     const g=sprite.getContext('2d');if(!g)return null;
-    const locked=status==='locked',col=locked?'#73828b':theme[tone],x=48,y=48;
-    if(status==='ready'){g.shadowColor=col;g.shadowBlur=13;}
+    const locked=status==='locked',col=locked?'#73828b':theme[tone],x=56,y=56;
+    if(status==='ready'){g.shadowColor=col;g.shadowBlur=21;}
     const bg=g.createRadialGradient(x-8,y-10,1,x,y,radius);
     bg.addColorStop(0,locked?'#53616a':col);bg.addColorStop(.26,locked?'#384953':'#21414b');bg.addColorStop(1,'#0a2431');
-    g.globalAlpha=locked?.5:1;g.fillStyle=bg;g.strokeStyle=col;g.lineWidth=status==='ready'?2.5:1.5;
+    g.globalAlpha=locked?.5:1;g.fillStyle=bg;g.strokeStyle=col;g.lineWidth=status==='ready'?4:1.5;
     g.beginPath();g.arc(x,y,radius,0,Math.PI*2);g.fill();g.stroke();g.shadowBlur=0;
+    if(status==='ready'){g.strokeStyle='#eafff9';g.lineWidth=2;g.beginPath();g.arc(x,y,radius+2,0,Math.PI*2);g.stroke();}
     g.strokeStyle=locked?'#182830':'#143947';g.lineWidth=4;g.beginPath();g.arc(x,y,radius-5,0,Math.PI*2);g.stroke();
     if(status==='max'){g.strokeStyle=col;g.lineWidth=1;g.beginPath();g.arc(x,y,radius-3,0,Math.PI*2);g.stroke();}
     treeSprites.set(key,sprite);return sprite;
@@ -1658,7 +1719,7 @@ window.TidalCrewArt=(()=>{
     for(const n of treeItems){
       const r=RESEARCH[n.key],o=T.offer(saved,n.key),locked=o.status==='locked';
       const sub=o.status==='max'?'已满级':r.levels?'Lv.'+(r.levels[0]===0?o.lv:o.lv+1):'研究';
-      const sprite=treeSprite(n.tone,o.status,radius);if(sprite)g.drawImage(sprite,n.x-48,n.y-48);
+      const sprite=treeSprite(n.tone,o.status,radius);if(sprite)g.drawImage(sprite,n.x-56,n.y-56);
       g.globalAlpha=locked?.52:1;g.fillStyle=locked?'#a5b3b9':theme[n.tone];g.font=(radius===27?'24':'29')+'px sans-serif';g.fillText(r.icon,n.x,n.y+1);
       g.font='12px "Microsoft YaHei", "PingFang SC", sans-serif';g.fillStyle=locked?'#829099':'#e4f5f3';g.fillText(r.name,n.x,n.y+radius+12);
       g.font='10px sans-serif';g.fillStyle=locked?'#829099':theme[n.tone];g.fillText(sub,n.x,n.y+radius+27);g.globalAlpha=1;
@@ -1724,13 +1785,31 @@ window.TidalCrewArt=(()=>{
       sub:status==='max'?'已满级':status==='locked'?'尚未解锁':r.levels?'Lv.'+(r.levels[0]===0?lv:lv+1):'进阶研究',
       current:r.levels?value(lv):'',next:r.levels&&status!=='max'?value(lv+1):'',cost:status==='ready'||status==='short'?cost(o):''};
   }
-  function specimenPreview(key){
-    if(specimenPreviews[key])return specimenPreviews[key];
+  function specimenPreview(key,silhouette=false){
+    const cacheKey=key+(silhouette?':outline':'');if(specimenPreviews[cacheKey])return specimenPreviews[cacheKey];
     const canvas=document.createElement('canvas');canvas.width=180;canvas.height=128;
     const ctx=canvas.getContext?.('2d');if(!ctx||!canvas.toDataURL)return window.TidalStageArt[key]||'';
     const m={kind:key,x:90,y:64,born:0,ttl:Infinity,hit:-10,phase:0,hp:1,max:1};
     A.rockArt(ctx,m,1,{static:true,scale:Math.min(1.65,43/TYPES[key].r)});
-    return specimenPreviews[key]=canvas.toDataURL('image/png');
+    if(silhouette){
+      try{
+        const pixels=ctx.getImageData(0,0,canvas.width,canvas.height);
+        if(!pixels?.data)throw Error('Pixel read unavailable');
+        // Trace the outer silhouette instead of revealing the original color or
+        // filling the whole creature: match the undiscovered companion outline.
+        const width=canvas.width,height=canvas.height,alpha=new Uint8Array(width*height);
+        for(let i=0;i<alpha.length;i++)alpha[i]=pixels.data[i*4+3];
+        for(let y=0;y<height;y++)for(let x=0;x<width;x++){
+          const n=y*width+x,i=n*4,a=alpha[n],inside=a>=110;
+          const edge=inside&&(x<2||x>=width-2||y<2||y>=height-2||
+            alpha[n-1]<110||alpha[n+1]<110||alpha[n-2]<110||alpha[n+2]<110||
+            alpha[n-width]<110||alpha[n+width]<110||alpha[n-width*2]<110||alpha[n+width*2]<110);
+          pixels.data[i]=132;pixels.data[i+1]=167;pixels.data[i+2]=181;pixels.data[i+3]=inside?(edge?Math.min(215,a):20):0;
+        }
+        ctx.putImageData(pixels,0,0);
+      }catch{ctx.globalCompositeOperation='source-in';ctx.fillStyle='#5b7885';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.globalCompositeOperation='source-over';}
+    }
+    return specimenPreviews[cacheKey]=canvas.toDataURL('image/png');
   }
   function hatchResultView(){
     if(hatchJob)return '<section class="hatch-result hatch-in-progress" role="status"><strong>正在孵化</strong><span id="hatch-progress">'+hatchJob.done+' / '+hatchJob.total+'</span></section>';
@@ -1791,10 +1870,13 @@ window.TidalCrewArt=(()=>{
         const r=CREW[k],lv=saved.crew[k],equipped=saved.equipped.includes(k),need=lv,price=lv*35,guided=guide&&saved.tutorialTarget===k,rarity=T.RARITIES.indexOf(r.rarity);
         if(!lv)return '<article data-crew-key="'+k+'" class="crew-card unowned"><div class="portrait"><img src="'+window.TIDAL_INLINE_OUTLINES[k]+'" alt=""></div></article>';
         const gloss=rarity>=3?'<span class="rarity-border" aria-hidden="true"><span class="rarity-halo"></span><span class="rarity-core"></span></span>':'';
-        return '<article data-crew-key="'+k+'" class="crew-card rarity-'+rarity+' '+(guided?'guided-card':'')+'" style="--crew-color:'+r.color+'">'+gloss+'<div class="portrait"><img src="'+window.TIDAL_INLINE_PORTRAITS[k]+'" alt="'+r.name+'立绘"><span>'+r.rarity+' · '+r.kind+'</span></div><div class="crew-info"><div class="crew-title"><h3>'+r.name+'</h3><span>Lv.'+lv+'</span></div><div class="crew-skill-name">'+r.skill+'</div><p>'+(T.FOLLOW[k]?r.effect.replace('每第 '+T.FOLLOW[k]+' 发','每第 '+T.assistStep(T.config(saved),k)+' 发'):r.effect)+'</p><div class="crew-stats">'+T.crewStats(k,lv,saved.levels)+'</div><small class="fragment-count">碎片：'+saved.fragments[k]+'/'+need+'</small><div class="crew-actions"><button data-crew="'+k+'" class="secondary '+(guided?'guide-highlight':'')+'">'+(equipped?'卸下':'携带')+'</button><button data-upgrade-crew="'+k+'" class="primary" '+(lv>=5||saved.cash<price||saved.fragments[k]<need?'disabled':'')+'>'+(lv>=5?'满级':'升级 '+price+' 珍珠')+'</button><button data-demo-crew="'+k+'" class="plain">技能演示</button></div></div></article>';
+        return '<article data-crew-key="'+k+'" class="crew-card rarity-'+rarity+' '+(guided?'guided-card':'')+'" style="--crew-color:'+r.color+'">'+gloss+'<div class="portrait"><img src="'+window.TIDAL_INLINE_PORTRAITS[k]+'" alt="'+r.name+'立绘"><span>'+r.rarity+' · '+r.kind+'</span></div><div class="crew-info"><div class="crew-title"><h3>'+r.name+'</h3><span>Lv.'+lv+'</span></div><div class="crew-skill-name">'+r.skill+'</div><p>'+r.effect+'</p><div class="crew-stats">'+T.crewStats(k,lv,saved.levels)+'</div><small class="fragment-count">碎片：'+saved.fragments[k]+'/'+need+'</small><div class="crew-actions"><button data-crew="'+k+'" class="secondary '+(guided?'guide-highlight':'')+'">'+(equipped?'卸下':'携带')+'</button><button data-upgrade-crew="'+k+'" class="primary" '+(lv>=5||saved.cash<price||saved.fragments[k]<need?'disabled':'')+'>'+(lv>=5?'满级':'升级 '+price+' 珍珠')+'</button><button data-demo-crew="'+k+'" class="plain">技能演示</button></div></div></article>';
       }).join('')+(keys.length?'':'<p class="crew-empty">还没有获得伙伴，孵化生态舱后再来看看。</p>')+'</div>';
 
-    }else html='<p class="lab-intro">奇妙的深海生物各有特性，优先点破能带出连锁或奖励的目标。</p><div class="lab-grid codex">'+Object.entries(TYPES).map(([key,m])=>'<article class="species"><div class="specimen-preview" style="--specimen-color:'+m.color+'"><img src="'+specimenPreview(key)+'" alt="'+m.name+'预览" loading="lazy"></div><h3>'+m.name+'</h3><small>外壳 '+T.shellHp(key,STAGES.findIndex(s=>s.kind===key||s.extra===key))+' 血量起 · 随关卡变化，本局固定</small><p>'+m.info.replace('一发即碎，','基础薄壳，').replace('双层壳；','厚壳；').replace('三层装甲；','厚重装甲；')+'</p></article>').join('')+'</div>';
+    }else html='<p class="lab-intro">奇妙的深海生物各有特性，航行中遇见后即可解锁图鉴。</p><div class="lab-grid codex">'+Object.entries(TYPES).map(([key,m])=>{
+      if(!saved.seenSpecimens[key])return '<article class="species is-unknown" aria-label="未发现的深海生物"><div class="specimen-preview"><img src="'+specimenPreview(key,true)+'" alt="" loading="lazy"></div></article>';
+      return '<article class="species"><div class="specimen-preview" style="--specimen-color:'+m.color+'"><img src="'+specimenPreview(key)+'" alt="'+m.name+'预览" loading="lazy"></div><h3>'+m.name+'</h3><small>外壳 '+T.shellHp(key,STAGES.findIndex(s=>s.kind===key||s.extra===key))+' 血量起 · 随关卡变化，本局固定</small><p>'+m.info.replace('一发即碎，','基础薄壳，').replace('双层壳；','厚壳；').replace('三层装甲；','厚重装甲；')+'</p></article>';
+    }).join('')+'</div>';
     $('lab-content').innerHTML=html;treeRaster=null;if(tab==='research'){const sc=$('tree-scroll');if(sc){if(sc.firstElementChild){initTreeRaster(sc);const w=sc.clientWidth,h=sc.clientHeight;sizeTree(sc);sc.scrollTo(previousTreeScroll??Math.max(0,T.TREE_HUB.x*treeZoom-w/2),previousTreeY??Math.max(0,T.TREE_HUB.y*treeZoom-h/2));}}renderTreeDetail();}if(focus)$('lab-content').querySelector(focus)?.focus({preventScroll:true});
   }
   // Purchases update only changed nodes; the chart, scroll position and zoom stay intact.
@@ -1836,7 +1918,7 @@ window.TidalCrewArt=(()=>{
   }
   function clearField(){crewFx=[];devices=[];rocks=[];pulses=[];shards=[];sparks=[];labels=[];tip='';shake=0;aim=null;pointer=null;noticeUntil=0;aimSource=null;$('wave-callout').textContent='';$('crew-signal').replaceChildren();}
   function makeRun(sector,duration=STAGES[sector].duration){return {sector,duration,startBest:saved.best[sector],shots:0,fired:-10,lastFired:-10,elapsed:0,waveAt:0,nextAuto:{},lastShot:null,broken:0,thick:0,combo:0,bonus:0,bossKills:0,bossPods:0,bossPoints:0,podState:{total:0,base:false,depth:false,rolled:false,extra:false},rng:T.random((Date.now()^Math.floor(Math.random()*2**30))|0)};}
-  function start(stage){if(!T.permit(saved,stage).opened)return;demoKey=null;clearField();saved.selected=stage;cfg=T.config(saved);run=makeRun(stage,cfg.duration);run.nextAuto=T.crewAutoSchedule(cfg);play('splash',{direction:'dive'});selectScreen('run');rocks=T.opening(run.sector,cfg.mods,run.rng,v?bounds(v):undefined);if(!saved.bossDefeated[run.sector]){const boss=T.makeBoss(run.sector,v?bounds(v):undefined);if(boss){T.updateBoss(boss,0,v?bounds(v):undefined);rocks.push(boss);}}}
+  function start(stage){if(!T.permit(saved,stage).opened)return;demoKey=null;clearField();saved.selected=stage;cfg=T.config(saved);run=makeRun(stage,cfg.duration);run.nextAuto=T.crewAutoSchedule(cfg);play('splash',{direction:'dive'});selectScreen('run');rocks=T.opening(run.sector,cfg.mods,run.rng,v?bounds(v):undefined);if(T.recordEncounters(saved,rocks))persist();if(!saved.bossDefeated[run.sector]){const boss=T.makeBoss(run.sector,v?bounds(v):undefined);if(boss){T.updateBoss(boss,0,v?bounds(v):undefined);rocks.push(boss);}}}
   function calibrate(which='base'){demoKey=null;clearField();bench=which;cfg=T.config(saved,which);run=makeRun(saved.selected);rocks=T.targets();
     if(which==='tech'){cfg={...cfg,power:2,mods:{...cfg.mods,residue:2,swell:2,rebound:1,etch:1}};run.shots=5;rocks=[T.rock(122,222,6,'abyss'),T.rock(175,160,5,'coral'),T.rock(225,263,5,'amber'),T.rock(322,187,3,'prism'),T.rock(340,294,4,'cache')];tip='点击左侧铠螺，看巨潮碰壁折返；不改存档';}
     selectScreen('cal');}
@@ -1908,18 +1990,19 @@ window.TidalCrewArt=(()=>{
       for(let i=0;i<(reduced.matches?3:8)&&shards.length<MAX_SHARDS;i++){const a=i*2.4;shards.push({x:m.x,y:m.y,vx:Math.sin(a)*55,vy:Math.cos(a)*66,at:fx,life:.22+i*.024,rot:a,spin:9,size:2+i*.35,col});}
     }
     if(h.added.length)T.updateRocks(h.added,run.elapsed,reduced.matches,v?bounds(v):undefined);
-    rocks.push(...h.added);
+    rocks.push(...h.added);if(mode==='run'&&T.recordEncounters(saved,h.added))persist();
     if(!reduced.matches)shake=Math.max(shake,Math.min(8,n*.82+thick*.73+(hot?3:0)+(h.hit?.34:0)));
     if(hot||!skill&&!device&&n>=3)announce((hot?'海胆连爆':'连破')+'  ×'+n);
     return {n,thick,hot};
   }
   function launchAssist(action,shotRecord=null,offset=0){
     const reserved=action.auto?new Set(crewFx.filter(e=>!e.done&&e.plan.track).map(e=>e.plan.track.id)):undefined;
-    if(CREW[action.key].water==='jet'){
+    if(CREW[action.key].water==='jet'||CREW[action.key].water==='fan'||action.key==='ray'){
       const dock=VFX.dock(cfg.equipped.indexOf(action.key),cfg.equipped.length);
       action={...action,origin:{x:dock.x,y:dock.y-12}};
     }
-    const plan=T.planAssist(rocks,action,reserved);if(!plan)return false;
+    // Prefer distinct targets, but allow allies to focus the same boss or last target.
+    const plan=T.planAssist(rocks,action,reserved)||(reserved?.size?T.planAssist(rocks,action):null);if(!plan)return false;
     crewFx.push({plan,key:plan.key,at:run.elapsed+offset,due:run.elapsed+offset+plan.delay,shotRecord,done:false});return true;
   }
   function updateAssists(){
@@ -1962,10 +2045,7 @@ window.TidalCrewArt=(()=>{
     if(mode==='run'||mode==='cal'&&!demoKey){
       devices.push(...T.devices(cfg,x,y,run.elapsed,run.shots,h.spec,bounds(v)).map(d=>({...d,shotRecord})));
     }
-    if(mode==='run'){
-      run.lastShot={x,y,radius:h.spec.radius};
-      T.shotAssists(cfg,run.shots,x,y,h.spec.radius).forEach((a,i)=>launchAssist(a,shotRecord,i*.08));
-    }
+    if(mode==='run')run.lastShot={x,y,radius:h.spec.radius};
     const cracked=h.impacts.filter(i=>!i.target.dead);
     tip=cracked.length?'裂甲 '+cracked.length+' 个 · 剩 '+cracked[0].target.hp+'/'+cracked[0].target.max+' 血量':'命中 '+h.hit+' · 破壳 '+n;
     play('shot',{n,thick,hot,hit:h.hit,charged:h.spec.charged,cracked:cracked.length});updateHud();
@@ -2008,9 +2088,9 @@ window.TidalCrewArt=(()=>{
       const now=run.elapsed,still=reduced.matches,deck=key=>VFX.dock(cfg.equipped.indexOf(key),cfg.equipped.length);
       for(const effect of crewFx){if(now>=effect.at)VFX.attack(c,effect,deck(effect.key),now,portraits[effect.key],still);}
       cfg.equipped.forEach((key,i)=>{
-        const step=T.assistStep(cfg,key),active=crewFx.some(e=>e.key===key&&now>=e.at&&now-e.due<.48);
+        const active=crewFx.some(e=>e.key===key&&now>=e.at&&now-e.due<.48);
         const period=T.patrolPeriod(cfg,key),due=run.nextAuto[key]??Infinity;
-        const pct=step?run.shots%step/step:Number.isFinite(period)&&Number.isFinite(due)?1-Math.max(0,due-now)/period:0;
+        const pct=Number.isFinite(period)&&Number.isFinite(due)?1-Math.max(0,due-now)/period:0;
         VFX.idle(c,key,VFX.dock(i,cfg.equipped.length),portraits[key],still?0:now,active,Math.max(0,Math.min(1,pct)),cfg.crew[key]);
       });
     }
@@ -2029,7 +2109,7 @@ window.TidalCrewArt=(()=>{
       rocks=rocks.filter(m=>!m.dead&&run.elapsed<m.born+m.ttl);T.updateRocks(rocks,run.elapsed,reduced.matches,v?bounds(v):undefined);updateDevices();updateAssists();
       const {cap,interval}=T.spawnConfig(cfg.mods),count=rocks.filter(m=>!m.boss).length;
       if(count<cap&&(run.elapsed-run.waveAt>=interval||count<8&&run.elapsed-run.waveAt>=.7)){
-        rocks.push(...T.wave(run.rng,run.sector,run.elapsed,rocks,cfg.mods,v?bounds(v):undefined).slice(0,cap-count));run.waveAt=run.elapsed;
+        const born=T.wave(run.rng,run.sector,run.elapsed,rocks,cfg.mods,v?bounds(v):undefined).slice(0,cap-count);rocks.push(...born);if(T.recordEncounters(saved,born))persist();run.waveAt=run.elapsed;
       }
     }}else if(mode==='cal'&&!document.hidden){run.elapsed+=demoKey?elapsed:dt;if(demoKey){T.updateRocks(rocks,run.elapsed,reduced.matches);updateDemo();updateAssists();}else updateDevices();}
     if(!document.hidden&&(mode==='run'||mode==='cal')&&!demoKey&&cfg.autofire&&aim&&(aimSource==='mouse'||aimSource==='touch'&&pointer!==null))fire(aim.x,aim.y);
