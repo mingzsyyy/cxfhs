@@ -283,11 +283,11 @@
 
 /* The research chart shares one continuous, viewport-sized deep-sea backdrop. */
 .tree-scroll{display:flex;justify-content:safe center;align-items:safe center;background-color:#0a202d;background-image:radial-gradient(circle at 50% 48%,#32718155 0,transparent 50%),radial-gradient(ellipse at 18% 0%,#47959b20,transparent 50%),radial-gradient(ellipse at 82% 100%,#214f7933,transparent 52%),radial-gradient(#87dddb24 1px,transparent 1px),linear-gradient(155deg,#0d2938,#081b29);background-size:auto,auto,auto,31px 31px,auto;box-shadow:inset 0 0 60px #020d18a0,inset 0 1px #b9f6eb20,0 8px 24px #020f1850}
-.tree-map{flex:none;background:none}
+.tree-scroll{overflow-anchor:none}
+.tree-extent{position:relative;flex:none;overflow:hidden;overflow:clip;contain:layout paint}
+.tree-extent .tree-map{position:absolute;top:0;left:0;background:none;transform-origin:0 0}
 .tree-workspace .tree-scroll{border-color:#477583;isolation:isolate}
-.tree-workspace::after{content:'';position:absolute;inset:1px;z-index:2;pointer-events:none;border-radius:inherit;background:repeating-radial-gradient(ellipse at 50% 48%,transparent 0 116px,#80d5de0b 117px 118px,transparent 119px 175px),linear-gradient(120deg,transparent 20%,#9debe008 40%,transparent 55%);opacity:.7;animation:research-glimmer 8s ease-in-out infinite alternate}
-@keyframes research-glimmer{from{opacity:.4}to{opacity:.85}}
-@media(prefers-reduced-motion:reduce){.tree-workspace::after{animation:none}}
+.tree-workspace::after{content:'';position:absolute;inset:1px;z-index:2;pointer-events:none;border-radius:inherit;background:repeating-radial-gradient(ellipse at 50% 48%,transparent 0 116px,#80d5de0b 117px 118px,transparent 119px 175px),linear-gradient(120deg,transparent 20%,#9debe008 40%,transparent 55%);opacity:.7}
 .tree-toolbar .tree-nav button{transition:background .2s,border-color .2s,box-shadow .2s}
 .tree-toolbar .tree-nav button:hover{box-shadow:0 0 16px color-mix(in srgb,var(--jump) 25%,transparent)}
 
@@ -300,7 +300,7 @@
 /* Research node affordances: only immediately purchasable nodes glow. */
 .tree-stop .tree-node.short{border-color:color-mix(in srgb,var(--node-tone) 60%,#49606a);box-shadow:inset 0 1px #e4fffa20,inset 0 0 0 5px #0b1d2880,0 4px 14px #021318c9}
 .tree-stop .tree-node.short:hover{box-shadow:inset 0 1px #e4fffa28,inset 0 0 0 5px #0b1d2880,0 4px 14px #021318c9}
-.tree-stop.is-locked .tree-node{filter:grayscale(1);opacity:.42;border-color:#65727a;background:radial-gradient(circle at 38% 26%,#53616a,#25343e 62%,#182832);box-shadow:inset 0 1px #e4fffa12,inset 0 0 0 5px #101c2490,0 3px 10px #020b11a8;cursor:not-allowed}
+.tree-stop.is-locked .tree-node{opacity:.42;border-color:#65727a;background:radial-gradient(circle at 38% 26%,#53616a,#25343e 62%,#182832);box-shadow:inset 0 1px #e4fffa12,inset 0 0 0 5px #101c2490,0 3px 10px #020b11a8;cursor:not-allowed}
 .tree-stop.is-locked .tree-node i,.tree-stop.is-locked .tree-caption,.tree-stop.is-locked .tree-caption small{color:#829099;text-shadow:none}
 .tree-stop.is-locked .tree-node:hover{transform:none;box-shadow:inset 0 1px #e4fffa12,inset 0 0 0 5px #101c2490,0 3px 10px #020b11a8}
 
@@ -325,15 +325,24 @@
 @media(prefers-reduced-motion:reduce){.toast.toast-field,.score-surge-100 .score-waterline::before,.score-surge-300 .score-waterline::before,.score-surge-300 .score-waterline::after{animation:none}}
 
 /* Smooth Bézier tide contours stay attached to the viewport frame, never the zoomed map. */
-.tree-frame-wave{position:absolute;inset:-1px;z-index:3;overflow:hidden;border-radius:11px;pointer-events:none;filter:drop-shadow(0 0 3px #53dce64d)}
+.tree-frame-wave{position:absolute;inset:-1px;z-index:3;overflow:hidden;border-radius:11px;pointer-events:none;opacity:.8;animation:research-waterlight 7s ease-in-out infinite alternate}
 .tree-frame-wave svg{display:block;width:100%;height:100%;overflow:visible}
-.tree-wave-line{fill:none;stroke:url(#tidal-contour-color);stroke-width:1.5;stroke-opacity:.66;vector-effect:non-scaling-stroke;filter:url(#tidal-contour) drop-shadow(0 0 3px #6be5ec9c) drop-shadow(0 0 7px #49d2e44a);transform-box:fill-box;transform-origin:center;animation:research-inward-wave 4.8s ease-out infinite}
-.tree-wave-line-late{animation-delay:-2.4s;stroke-opacity:.48}
-@keyframes research-inward-wave{0%{transform:scale(1);opacity:.95}72%{opacity:.4}100%{transform:scale(.985);opacity:0}}
-@media(prefers-reduced-motion:reduce){.tree-wave-line{animation:none;transform:scale(.992);opacity:.42}.tree-wave-line-late{opacity:0}}
+.tree-wave-line{fill:none;stroke:url(#tidal-contour-color);stroke-width:1.4;stroke-opacity:.72;vector-effect:non-scaling-stroke}
+.tree-wave-line-late{stroke-opacity:.38}
+.tree-wave-halo{stroke-width:5;stroke-opacity:.09}
+.tree-wave-halo.tree-wave-line-late{stroke-opacity:.045}
+@keyframes research-waterlight{from{opacity:.55;transform:scale(1)}to{opacity:.9;transform:scale(.996)}}
+@media(prefers-reduced-motion:reduce){.tree-frame-wave{animation:none}}
 
 /* Affordable research nodes stand out from short and locked nodes. */
 .tree-stop .tree-node.ready{border-color:color-mix(in srgb,var(--node-tone) 65%,#efffff);box-shadow:inset 0 0 0 4px #0b1d2880,inset 0 0 14px color-mix(in srgb,var(--node-tone) 34%,transparent),0 0 0 2px color-mix(in srgb,var(--node-tone) 70%,transparent),0 0 15px 4px color-mix(in srgb,var(--node-tone) 63%,transparent)}
+
+/* Keep the fixed Bézier frame on touch screens without per-path animated blur. */
+@media (pointer:coarse),(max-width:700px),(max-height:500px) and (orientation:landscape){
+ .tree-workspace::after{animation:none;opacity:.45}
+ .tree-frame-wave{animation:none;opacity:.72}
+ .tree-stop .tree-node.ready{box-shadow:inset 0 0 0 4px #0b1d2880,0 0 0 2px color-mix(in srgb,var(--node-tone) 70%,transparent),0 0 8px 2px color-mix(in srgb,var(--node-tone) 58%,transparent)}
+}
 .stage-boss{display:inline-block;padding:2px 6px;border:1px solid #d77d84a3;border-radius:4px;background:#672c3d6b;color:#ffc4b6;font-size:10px;font-weight:800;letter-spacing:.04em}
 
 /* Batch hatch controls and a compact, dismissible tally. */
@@ -1487,10 +1496,11 @@ window.TidalCrewArt=(()=>{
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   let saved,storeOK=true;
   try{saved=T.load(localStorage.getItem(T.KEY));}catch{saved=T.newSave();storeOK=false;}
-  let crewSort='rarity',crewOwnedOnly=false,confirmingNewGame=false,aimSource=null,treeZoom=1,treeGesture=null,skipTreeClick=null,hatchJob=null,hatchSummary=null,hatchSummaryTimer=null;
+  let crewSort='rarity',crewOwnedOnly=false,confirmingNewGame=false,aimSource=null,treeZoom=1,treeGesture=null,pendingTreeInput=null,skipTreeClick=null,hatchJob=null,hatchSummary=null,hatchSummaryTimer=null;
   let mode='init',tab='research',bench='base',cfg=T.config(saved),run=null,lastResult=null,rocks=[],tip='',aim=null,pointer=null,tipTimer=0;
   let time=0,lastFrame=null,fx=0,shake=0,pulses=[],shards=[],labels=[],sparks=[],noticeUntil=0;
-  let specimenPreviews={},v=null,hv=null,selectedNode=null,stageOrigin='home',crewFx=[],devices=[],demoKey=null,lastNodeTap=null;
+  let specimenPreviews={},v=null,hv=null,selectedNode=null,stageOrigin='home',crewFx=[],devices=[],demoKey=null,lastNodeTap=null,pressedTreeNode=null;
+  const renderedTreeStates=new Map();
   const VFX=window.TidalCrewArt;
   const portraits=Object.fromEntries(Object.keys(CREW).map(k=>{const img=new Image();img.src=window.TIDAL_INLINE_PORTRAITS[k];return [k,img];}));
   const pad=n=>String(n).padStart(2,'0');
@@ -1505,7 +1515,7 @@ window.TidalCrewArt=(()=>{
   const sectorLabel=i=>`${pad(i+1)} / ${STAGES[i].name}`;
   const nodeName=k=>RESEARCH[k].name;
   function selectScreen(next){
-    const before=screen();mode=next;const here=screen();document.body.setAttribute('data-screen',here);canvas.dataset.sonarCursor=next==='run'||next==='cal'&&!demoKey?'active':'inactive';
+    const before=screen();if(before==='lab'&&next!=='lab')resetTreeInput();mode=next;const here=screen();document.body.setAttribute('data-screen',here);canvas.dataset.sonarCursor=next==='run'||next==='cal'&&!demoKey?'active':'inactive';
     if(next==='run')lastFrame=null;
     for(const id of ['home','stages','field','result','lab'])$(id).hidden=id!==here;
     write('system-label',{home:'深海打捞站 / DOCK 01',field:mode==='cal'?'设备校准 / CALIBRATION':'下潜作业 / ACTIVE DIVE',stages:'下潜路线 / STAGE SELECT',result:'返航日志 / DIVE DEBRIEF',lab:'研究站 / DIVE LAB'}[here]);
@@ -1561,18 +1571,35 @@ window.TidalCrewArt=(()=>{
 
   const treeItems=T.TREE_LAYOUT,TREE_WIDTH=2200,TREE_HEIGHT=2100;
   const diveButton='<button type="button" class="primary lab-dive" data-action="start">开始下潜 <span aria-hidden="true">↘</span></button>';
+  const treeInset=(size,extent,scale)=>Math.max(0,(size-extent*scale)/2);
+  function sizeTree(sc){
+    const extent=sc.firstElementChild,map=extent?.firstElementChild;if(!map)return;
+    // Layout only the empty scroll extent; the chart itself keeps a fixed size.
+    extent.style.width=TREE_WIDTH*treeZoom+'px';extent.style.height=TREE_HEIGHT*treeZoom+'px';
+    map.style.transform='scale('+treeZoom+')';
+  }
   function zoomTreeAt(sc,next,fromX,fromY,toX=fromX,toY=fromY){
-    const map=sc?.firstElementChild;if(!map)return;
-    const rect=sc.getBoundingClientRect(),left=rect.left+(sc.clientLeft||0),top=rect.top+(sc.clientTop||0);
-    const x0=fromX-left,y0=fromY-top,x1=toX-left,y1=toY-top;
-    // A fitted map is centered by flex layout; include that inset when anchoring zoom.
-    const inset=(size,extent,scale)=>Math.max(0,(size-extent*scale)/2);
-    const contentX=(sc.scrollLeft+x0-inset(sc.clientWidth,TREE_WIDTH,treeZoom))/treeZoom;
-    const contentY=(sc.scrollTop+y0-inset(sc.clientHeight,TREE_HEIGHT,treeZoom))/treeZoom;
-    const fit=Math.min(sc.clientWidth/TREE_WIDTH,sc.clientHeight/TREE_HEIGHT);
-    treeZoom=Math.max(fit>0?Math.min(.38,fit):.38,Math.min(1.65,next));map.style.zoom=String(treeZoom);
-    sc.scrollLeft=contentX*treeZoom+inset(sc.clientWidth,TREE_WIDTH,treeZoom)-x1;
-    sc.scrollTop=contentY*treeZoom+inset(sc.clientHeight,TREE_HEIGHT,treeZoom)-y1;
+    if(!sc.firstElementChild)return;
+    const rect=sc.getBoundingClientRect(),left=rect.left+sc.clientLeft,top=rect.top+sc.clientTop;
+    const w=sc.clientWidth,h=sc.clientHeight,old=treeZoom;
+    const fit=Math.min(w/TREE_WIDTH,h/TREE_HEIGHT);
+    const x=(sc.scrollLeft+fromX-left-treeInset(w,TREE_WIDTH,old))/old;
+    const y=(sc.scrollTop+fromY-top-treeInset(h,TREE_HEIGHT,old))/old;
+    treeZoom=Math.max(fit>0?Math.min(.38,fit):.38,Math.min(1.65,next));
+    if(treeZoom!==old)sizeTree(sc);
+    sc.scrollTo(x*treeZoom+treeInset(w,TREE_WIDTH,treeZoom)-(toX-left),y*treeZoom+treeInset(h,TREE_HEIGHT,treeZoom)-(toY-top));
+  }
+  function applyTreeInput(){
+    const input=pendingTreeInput;pendingTreeInput=null;
+    if(!input||mode!=='lab'||tab!=='research')return;
+    const {sc,from,to}=input;
+    if(from)zoomTreeAt(sc,treeZoom*to.distance/from.distance,from.x,from.y,to.x,to.y);
+    else sc.scrollTo(sc.scrollLeft-input.dx,sc.scrollTop-input.dy);
+    if(!treeGesture?.dragging)sc.classList.remove('is-panning');
+  }
+  function resetTreeInput(){
+    const sc=treeGesture?.sc??pendingTreeInput?.sc;
+    sc?.classList.remove('is-panning');treeGesture=null;pendingTreeInput=null;skipTreeClick=null;
   }
   const treePos=k=>treeItems.find(n=>n.key===k);
   const theme={amber:'#f5bc91',mint:'#7bf2d3',violet:'#c7a6ff',blue:'#89caff',gold:'#ecdc95'};
@@ -1581,13 +1608,15 @@ window.TidalCrewArt=(()=>{
     const {key,x,y,tone}=n,r=RESEARCH[key],o=T.offer(saved,key);
     const title=r.name,icon=r.icon,state=o.status;
     const sub=o.status==='max'?'已满级':r.levels?'Lv.'+(r.levels[0]===0?o.lv:o.lv+1):'研究';
+    renderedTreeStates.set(key,state+'|'+sub);
     return '<div class="tree-stop '+(state==='locked'?'is-locked':'')+'" style="left:'+x+'px;top:'+y+'px;--node-tone:'+theme[tone]+'"><button class="tree-node '+state+'" data-node="'+key+'" aria-label="'+title+' · '+(state==='locked'?'前置节点未解锁':sub)+'" aria-disabled="'+(state==='locked')+'" aria-pressed="'+(key===selectedNode)+'" aria-controls="tree-detail"><i aria-hidden="true">'+icon+'</i></button><span class="tree-caption" aria-hidden="true">'+title+'<small>'+sub+'</small></span></div>';
   }
   function renderTreeDetail(){
     const box=$('tree-detail');if(!box)return;box.hidden=!selectedNode;
-    for(const b of $$('[data-node]')){
-      const active=b.dataset.node===selectedNode;
-      b.setAttribute('aria-pressed',String(active));
+    if(pressedTreeNode?.dataset.node!==selectedNode){
+      pressedTreeNode?.setAttribute('aria-pressed','false');
+      pressedTreeNode=selectedNode?$('lab-content').querySelector('[data-node="'+selectedNode+'"]'):null;
+      pressedTreeNode?.setAttribute('aria-pressed','true');
     }
     if(!selectedNode){box.innerHTML='';return;}
     const d=nodeDetail(selectedNode);
@@ -1605,7 +1634,7 @@ window.TidalCrewArt=(()=>{
     const links=all.map(([parent,key])=>{const a=parent==='hub'?T.TREE_HUB:treePos(parent),b=treePos(key),p=T.treeLine(a,b,parent==='hub'?43:32,39);
       return '<path d="M'+p.x1+' '+p.y1+' L'+p.x2+' '+p.y2+'" style="stroke:'+theme[b.tone]+'" marker-end="url(#tree-arrow)"/>';
     }).join('');
-    return '<p class="lab-intro">从孵化所向外展开，每个研究只依赖连线上的上一个节点。单击查看 · 双击加点；滚轮 / 双指缩放，按住拖动。</p><div class="tree-toolbar"><nav class="tree-nav" aria-label="定位研究分支">'+branchNav.map(([name,k])=>'<button class="plain" data-tree-jump="'+k+'" style="--jump:'+theme[treePos(k).tone]+'">'+name+'</button>').join('')+'</nav>'+diveButton+'</div><div class="tree-workspace"><div class="tree-frame-wave" aria-hidden="true"><svg viewBox="0 0 1000 600" preserveAspectRatio="none"><defs><filter id="tidal-contour" x="-8%" y="-12%" width="116%" height="124%"><feGaussianBlur stdDeviation="1.4"/></filter><linearGradient id="tidal-contour-color" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#a4fff2"/><stop offset=".45" stop-color="#55dce8"/><stop offset=".72" stop-color="#78bfff"/><stop offset="1" stop-color="#b5fff1"/></linearGradient></defs><path class="tree-wave-line" d="M 28 10 C 92 0 160 22 230 10 S 365 0 435 11 S 570 21 640 10 S 840 0 972 10 C 982 10 990 18 990 28 C 998 92 982 158 990 224 S 998 356 990 424 S 998 520 990 572 C 990 582 982 590 972 590 C 900 600 830 578 760 590 S 625 600 555 589 S 420 579 350 590 S 150 600 28 590 C 18 590 10 582 10 572 C 2 508 18 442 10 376 S 2 244 10 176 S 2 80 10 28 C 10 18 18 10 28 10 Z"/><path class="tree-wave-line tree-wave-line-late" d="M 34 16 C 102 25 168 3 238 16 S 373 26 443 15 S 578 4 648 16 S 846 24 966 16 C 979 16 984 21 984 34 C 978 98 996 164 984 230 S 976 362 984 430 S 976 522 984 566 C 984 579 979 584 966 584 C 896 575 830 597 760 584 S 625 574 555 585 S 420 595 350 584 S 152 576 34 584 C 21 584 16 579 16 566 C 24 502 6 436 16 370 S 24 238 16 170 S 24 78 16 34 C 16 21 21 16 34 16 Z"/></svg></div><aside id="tree-detail" class="tree-detail" aria-labelledby="tree-detail-title" aria-live="polite" hidden></aside><div class="tree-scroll" id="tree-scroll" role="region" tabindex="0" aria-label="研究节点图，可拖动和缩放"><div class="tree-map"><svg class="tree-lines" viewBox="0 0 '+TREE_WIDTH+' '+TREE_HEIGHT+'" aria-hidden="true"><defs><marker id="tree-arrow" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto"><path d="M0 0 L7 3.5 L0 7 Z" style="fill:#b4e9df;stroke:none;opacity:1"/></marker></defs>'+links+'</svg><div class="tree-hub" aria-label="研究起点">✺<small>孵化所</small></div>'+treeItems.map(treeNode).join('')+'</div></div></div>';
+    return '<p class="lab-intro">从孵化所向外展开，每个研究只依赖连线上的上一个节点。单击查看 · 双击加点；滚轮 / 双指缩放，按住拖动。</p><div class="tree-toolbar"><nav class="tree-nav" aria-label="定位研究分支">'+branchNav.map(([name,k])=>'<button class="plain" data-tree-jump="'+k+'" style="--jump:'+theme[treePos(k).tone]+'">'+name+'</button>').join('')+'</nav>'+diveButton+'</div><div class="tree-workspace"><div class="tree-frame-wave" aria-hidden="true"><svg viewBox="0 0 1000 600" preserveAspectRatio="none"><defs><linearGradient id="tidal-contour-color" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#a4fff2"/><stop offset=".45" stop-color="#55dce8"/><stop offset=".72" stop-color="#78bfff"/><stop offset="1" stop-color="#b5fff1"/></linearGradient></defs><path class="tree-wave-line tree-wave-halo" d="M 28 10 C 92 0 160 22 230 10 S 365 0 435 11 S 570 21 640 10 S 840 0 972 10 C 982 10 990 18 990 28 C 998 92 982 158 990 224 S 998 356 990 424 S 998 520 990 572 C 990 582 982 590 972 590 C 900 600 830 578 760 590 S 625 600 555 589 S 420 579 350 590 S 150 600 28 590 C 18 590 10 582 10 572 C 2 508 18 442 10 376 S 2 244 10 176 S 2 80 10 28 C 10 18 18 10 28 10 Z"/><path class="tree-wave-line tree-wave-line-late tree-wave-halo" d="M 34 16 C 102 25 168 3 238 16 S 373 26 443 15 S 578 4 648 16 S 846 24 966 16 C 979 16 984 21 984 34 C 978 98 996 164 984 230 S 976 362 984 430 S 976 522 984 566 C 984 579 979 584 966 584 C 896 575 830 597 760 584 S 625 574 555 585 S 420 595 350 584 S 152 576 34 584 C 21 584 16 579 16 566 C 24 502 6 436 16 370 S 24 238 16 170 S 24 78 16 34 C 16 21 21 16 34 16 Z"/><path class="tree-wave-line" d="M 28 10 C 92 0 160 22 230 10 S 365 0 435 11 S 570 21 640 10 S 840 0 972 10 C 982 10 990 18 990 28 C 998 92 982 158 990 224 S 998 356 990 424 S 998 520 990 572 C 990 582 982 590 972 590 C 900 600 830 578 760 590 S 625 600 555 589 S 420 579 350 590 S 150 600 28 590 C 18 590 10 582 10 572 C 2 508 18 442 10 376 S 2 244 10 176 S 2 80 10 28 C 10 18 18 10 28 10 Z"/><path class="tree-wave-line tree-wave-line-late" d="M 34 16 C 102 25 168 3 238 16 S 373 26 443 15 S 578 4 648 16 S 846 24 966 16 C 979 16 984 21 984 34 C 978 98 996 164 984 230 S 976 362 984 430 S 976 522 984 566 C 984 579 979 584 966 584 C 896 575 830 597 760 584 S 625 574 555 585 S 420 595 350 584 S 152 576 34 584 C 21 584 16 579 16 566 C 24 502 6 436 16 370 S 24 238 16 170 S 24 78 16 34 C 16 21 21 16 34 16 Z"/></svg></div><aside id="tree-detail" class="tree-detail" aria-labelledby="tree-detail-title" aria-live="polite" hidden></aside><div class="tree-scroll" id="tree-scroll" role="region" tabindex="0" aria-label="研究节点图，可拖动和缩放"><div class="tree-extent"><div class="tree-map"><svg class="tree-lines" viewBox="0 0 '+TREE_WIDTH+' '+TREE_HEIGHT+'" aria-hidden="true"><defs><marker id="tree-arrow" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto"><path d="M0 0 L7 3.5 L0 7 Z" style="fill:#b4e9df;stroke:none;opacity:1"/></marker></defs>'+links+'</svg><div class="tree-hub" aria-label="研究起点">✺<small>孵化所</small></div>'+treeItems.map(treeNode).join('')+'</div></div></div></div>';
   }
   function appliedResearch(key){
     const l=saved.levels,out=[];
@@ -1669,7 +1698,7 @@ window.TidalCrewArt=(()=>{
   }
   function renderLab(focus){
     $('lab').setAttribute('data-tab',tab);$('codex-dive').hidden=tab!=='codex';
-    treeGesture=null;skipTreeClick=null;
+    applyTreeInput();resetTreeInput();pressedTreeNode=null;
     const previousTreeScroll=$('tree-scroll')?.scrollLeft,previousTreeY=$('tree-scroll')?.scrollTop;
     write('wallet',saved.cash);write('rpoints',saved.points);$('pod-count').hidden=!saved.pods;write('pod-count',saved.pods);
     $('archive').innerHTML='<i></i> '+(storeOK?'本机永久档案':'当前浏览器未能保存');
@@ -1700,7 +1729,29 @@ window.TidalCrewArt=(()=>{
       }).join('')+(keys.length?'':'<p class="crew-empty">还没有获得伙伴，孵化生态舱后再来看看。</p>')+'</div>';
 
     }else html='<p class="lab-intro">奇妙的深海生物各有特性，优先点破能带出连锁或奖励的目标。</p><div class="lab-grid codex">'+Object.entries(TYPES).map(([key,m])=>'<article class="species"><div class="specimen-preview" style="--specimen-color:'+m.color+'"><img src="'+specimenPreview(key)+'" alt="'+m.name+'预览" loading="lazy"></div><h3>'+m.name+'</h3><small>外壳 '+T.shellHp(key,STAGES.findIndex(s=>s.kind===key||s.extra===key))+' 血量起 · 随关卡变化，本局固定</small><p>'+m.info.replace('一发即碎，','基础薄壳，').replace('双层壳；','厚壳；').replace('三层装甲；','厚重装甲；')+'</p></article>').join('')+'</div>';
-    $('lab-content').innerHTML=html;if(tab==='research'){const sc=$('tree-scroll');if(sc){if(sc.firstElementChild)sc.firstElementChild.style.zoom=String(treeZoom);sc.scrollLeft=previousTreeScroll??Math.max(0,T.TREE_HUB.x*treeZoom-sc.clientWidth/2);sc.scrollTop=previousTreeY??Math.max(0,T.TREE_HUB.y*treeZoom-sc.clientHeight/2);}renderTreeDetail();}if(focus)$('lab-content').querySelector(focus)?.focus({preventScroll:true});
+    $('lab-content').innerHTML=html;if(tab==='research'){const sc=$('tree-scroll');if(sc){if(sc.firstElementChild){const w=sc.clientWidth,h=sc.clientHeight;sizeTree(sc);sc.scrollTo(previousTreeScroll??Math.max(0,T.TREE_HUB.x*treeZoom-w/2),previousTreeY??Math.max(0,T.TREE_HUB.y*treeZoom-h/2));}}renderTreeDetail();}if(focus)$('lab-content').querySelector(focus)?.focus({preventScroll:true});
+  }
+  // Purchases update only changed nodes; the chart, scroll position and zoom stay intact.
+  function refreshResearch(focus){
+    write('wallet',saved.cash);write('rpoints',saved.points);
+    const content=$('lab-content');
+    for(const n of treeItems){
+      const r=RESEARCH[n.key],o=T.offer(saved,n.key);
+      const sub=o.status==='max'?'已满级':r.levels?'Lv.'+(r.levels[0]===0?o.lv:o.lv+1):'研究';
+      const signature=o.status+'|'+sub;
+      if(renderedTreeStates.get(n.key)===signature)continue;
+      const button=content.querySelector('[data-node="'+n.key+'"]');
+      if(!button)continue;
+      renderedTreeStates.set(n.key,signature);
+      button.className='tree-node '+o.status;
+      button.setAttribute('aria-label',r.name+' · '+(o.status==='locked'?'前置节点未解锁':sub));
+      button.setAttribute('aria-disabled',String(o.status==='locked'));
+      const stop=button.parentElement;
+      stop.classList.toggle('is-locked',o.status==='locked');
+      const caption=stop.querySelector('.tree-caption small');if(caption)caption.textContent=sub;
+    }
+    renderTreeDetail();
+    if(focus)content.querySelector(focus)?.focus({preventScroll:true});
   }
   function updateHud(){
     if(!field()||!run)return;
@@ -1863,9 +1914,25 @@ window.TidalCrewArt=(()=>{
   }
   const bounds=({dx,dy,w,h,s})=>({x:-dx/s,y:-dy/s,w:w/s,h:h/s});
   function transform(ctx,{dx,dy,s,d},sx=0,sy=0){ctx.setTransform(d*s,0,0,d*s,dx*d+sx*d,dy*d+sy*d);}
-  function paintHero(){if(!hv)return;transform(hc,hv);A.backdrop(hc,time,1,bounds(hv));A.hero(hc,time);}
+  // The scenery is much more expensive to draw than the actors. Refresh its
+  // animated canvas at 20 Hz, while gameplay and hit effects stay at display rate.
+  const backdropCaches={hero:{},field:{}};
+  function paintBackdrop(ctx,view,depth,cache){
+    const width=Math.round(view.w*view.d),height=Math.round(view.h*view.d);
+    const signature=[width,height,view.dx,view.dy,view.s,view.d,depth].join('|');
+    if(!cache.canvas){cache.canvas=document.createElement('canvas');cache.ctx=cache.canvas.getContext('2d',{alpha:false});}
+    if(!cache.ctx){transform(ctx,view);A.backdrop(ctx,time,depth,bounds(view));return;}
+    if(cache.signature!==signature||time-cache.at>=.05||time<cache.at){
+      if(cache.canvas.width!==width)cache.canvas.width=width;
+      if(cache.canvas.height!==height)cache.canvas.height=height;
+      transform(cache.ctx,view);A.backdrop(cache.ctx,time,depth,bounds(view));
+      cache.signature=signature;cache.at=time;
+    }
+    ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(cache.canvas,0,0);
+  }
+  function paintHero(){if(!hv)return;paintBackdrop(hc,hv,1,backdropCaches.hero);transform(hc,hv);A.hero(hc,time);}
   function paintField(){
-    if(!v||!run)return;const cal=mode==='cal';transform(c,v);A.backdrop(c,time,cal?0:STAGES[run.sector].depth,bounds(v));
+    if(!v||!run)return;const cal=mode==='cal';paintBackdrop(c,v,cal?0:STAGES[run.sector].depth,backdropCaches.field);
     transform(c,v,Math.sin(fx*133)*shake,Math.sin(fx*109)*shake*.61);
     if(cal&&!demoKey&&bench!=='tech')A.targetGuides(c,cfg.radius);
     for(const m of rocks)if(!m.dead){if(m.boss)A.bossArt(c,m,run.elapsed);else A.rockArt(c,m,run.elapsed,{static:cal&&!demoKey});}
@@ -1887,6 +1954,7 @@ window.TidalCrewArt=(()=>{
     if(aim&&mode!=='pause'){transform(c,v);A.aim(c,aim.x,aim.y,T.pulseSpec(cfg,run.shots+1).radius,time-run.fired>=cfg.rate&&time-run.lastFired>=.3-1e-9,cfg.focus,fx,reduced.matches);}
   }
   function frame(ms){
+    applyTreeInput();
     const wallTime=lastFrame===null?0:Math.max(0,(ms-lastFrame)/1000);lastFrame=ms;
     const elapsed=Math.min(.25,wallTime),dt=Math.min(.045,elapsed);
     if(!document.hidden&&mode!=='pause'){time+=elapsed;fx+=dt;shake*=Math.exp(-12*dt);}
@@ -1932,7 +2000,7 @@ window.TidalCrewArt=(()=>{
   const treeViewport=e=>mode==='lab'&&tab==='research'?e.target?.closest?.('#tree-scroll'):null;
   labContent.addEventListener('wheel',e=>{
     const sc=treeViewport(e);if(!sc)return;
-    e.preventDefault();
+    e.preventDefault();applyTreeInput();
     const unit=e.deltaMode===1?16:e.deltaMode===2?sc.clientHeight:1;
     zoomTreeAt(sc,treeZoom*Math.exp(-e.deltaY*unit*.001),e.clientX,e.clientY);
   },{passive:false});
@@ -1947,33 +2015,32 @@ window.TidalCrewArt=(()=>{
   }
   labContent.addEventListener('pointerdown',e=>{
     const sc=treeViewport(e);if(!sc)return;
-    if(!treeGesture)skipTreeClick=null;
+    if(!treeGesture){applyTreeInput();skipTreeClick=null;}
     const touch=e.pointerType==='touch';
     if(!touch&&(e.button!==0||e.target.closest('button')))return;
     if(treeGesture&&(treeGesture.sc!==sc||treeGesture.touch!==touch||!touch))return;
     const g=treeGesture??={sc,touch,points:new Map(),dragging:false,anchor:treePoint(e)};
     if(g.points.size>=2){sc.setPointerCapture(e.pointerId);skipTreeClick=sc;return;}
     g.points.set(e.pointerId,treePoint(e));
-    if(g.points.size===2)beginTreeDrag(g);
+    if(g.points.size===2){applyTreeInput();beginTreeDrag(g);}
     else if(!touch)sc.setPointerCapture(e.pointerId);
   });
   labContent.addEventListener('pointermove',e=>{
     const g=treeGesture;if(!g?.points.has(e.pointerId))return;
     const sc=g.sc,point=treePoint(e);
     if(g.points.size===2){
-      const before=treePinch(g.points);g.points.set(e.pointerId,point);
-      const after=treePinch(g.points);
-      zoomTreeAt(sc,treeZoom*after.distance/before.distance,before.x,before.y,after.x,after.y);return;
+      pendingTreeInput??={sc,from:treePinch(g.points)};
+      g.points.set(e.pointerId,point);pendingTreeInput.to=treePinch(g.points);return;
     }
     g.points.set(e.pointerId,point);
     const dx=point.x-g.anchor.x,dy=point.y-g.anchor.y;
     if(!g.dragging){if(Math.hypot(dx,dy)<5)return;beginTreeDrag(g);}
-    sc.scrollLeft-=dx;sc.scrollTop-=dy;g.anchor=point;
+    pendingTreeInput??={sc,dx:0,dy:0};pendingTreeInput.dx+=dx;pendingTreeInput.dy+=dy;g.anchor=point;
   });
   function endTreePointer(e){
     const g=treeGesture;if(!g?.points.delete(e.pointerId))return;
-    if(g.points.size){g.anchor=g.points.values().next().value;return;}
-    g.sc.classList.remove('is-panning');treeGesture=null;
+    if(g.points.size){applyTreeInput();g.anchor=g.points.values().next().value;return;}
+    treeGesture=null;if(!pendingTreeInput)g.sc.classList.remove('is-panning');
   }
   labContent.addEventListener('pointerup',endTreePointer);
   labContent.addEventListener('pointercancel',endTreePointer);
@@ -1988,6 +2055,7 @@ window.TidalCrewArt=(()=>{
   });
   labContent.addEventListener('keydown',e=>{
     const sc=treeViewport(e);if(!sc||e.target!==sc)return;
+    applyTreeInput();
     const pan={ArrowLeft:[-64,0],ArrowRight:[64,0],ArrowUp:[0,-64],ArrowDown:[0,64]}[e.key];
     if(pan){e.preventDefault();sc.scrollLeft+=pan[0];sc.scrollTop+=pan[1];}
     else if(['+','=','-'].includes(e.key)){
@@ -1999,7 +2067,7 @@ window.TidalCrewArt=(()=>{
   function purchase(key,button,focus){
     if(!T.research(saved,key))return false;
     persist();play('upgrade');uiBurst(button);toast('已永久升级 · '+nodeName(key));
-    if(mode==='result')renderResult(key);else renderLab(focus);
+    if(mode==='result')renderResult(key);else if(mode==='lab'&&tab==='research')refreshResearch(focus);else renderLab(focus);
     return true;
   }
   function closeNewGame(){confirmingNewGame=false;$('new-game-dialog').hidden=true;$('new-game-trigger').focus({preventScroll:true});}
@@ -2009,7 +2077,7 @@ window.TidalCrewArt=(()=>{
     if(b.dataset.cal&&mode==='cal'){calibrate(b.dataset.cal);return;}
     if(['research','crew','codex'].includes(b.dataset.tab)&&mode==='lab'){if(tab!==b.dataset.tab)selectedNode=null;tab=b.dataset.tab;lastNodeTap=null;renderLab();return;}
     if(b.dataset.treeJump&&mode==='lab'){
-      const sc=$('tree-scroll'),p=treePos(b.dataset.treeJump);lastNodeTap=null;
+      applyTreeInput();const sc=$('tree-scroll'),p=treePos(b.dataset.treeJump);lastNodeTap=null;
       sc.scrollTo({left:p.x*treeZoom-sc.clientWidth/2,top:p.y*treeZoom-sc.clientHeight*.45,behavior:reduced.matches?'instant':'smooth'});return;
     }
     if(Object.hasOwn(RESEARCH,b.dataset.node)&&mode==='lab'){
@@ -2018,8 +2086,8 @@ window.TidalCrewArt=(()=>{
         selectedNode=null;lastNodeTap=null;renderTreeDetail();toast('前置节点未解锁','top','warning');return;
       }
       const now=performance.now(),double=lastNodeTap?.key===key&&now-lastNodeTap.at<480&&e.detail!==0;
-      selectedNode=key;renderTreeDetail();lastNodeTap=double||!e.detail?null:{key,at:now};
-      if(double)purchase(key,b,'[data-node="'+key+'"]');
+      selectedNode=key;lastNodeTap=double||!e.detail?null:{key,at:now};
+      if(!double||!purchase(key,b,'[data-node="'+key+'"]'))renderTreeDetail();
       return;
     }
     if(b.dataset.buy&&(mode==='lab'||mode==='result')){
