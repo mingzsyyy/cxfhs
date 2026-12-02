@@ -392,11 +392,78 @@
 @keyframes tree-ready-orbit{to{transform:rotate(1turn)}}
 .tree-map.is-rasterized .tree-stop .tree-node.ready::after{inset:-1px;padding:2px}
 @media(prefers-reduced-motion:reduce){.tree-stop .tree-node.ready::after{animation:none;opacity:.85;transform:none;will-change:auto}}
+
+/* First-dive radio briefing: same art and audio as the game, with no live canvas loop. */
+.briefing{max-width:960px;margin-inline:auto;width:100%;background:radial-gradient(ellipse at 13% 2%,#17444b,#0a1e2a 60%);border-color:#3a6970;box-shadow:0 15px 55px #010b1380}
+.briefing-radio,.briefing-controls{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px clamp(13px,3vw,28px);background:#081c28bd}
+.briefing-radio{border-bottom:1px solid #76dace30}.briefing-controls{border-top:1px solid #76dace2b;padding-block:13px}
+.briefing-radio>div{display:flex;align-items:center;gap:9px;color:#ddfff4;font-weight:800;white-space:nowrap}
+.briefing-radio i{width:8px;height:8px;border-radius:50%;background:#82f7d5;box-shadow:0 0 10px #70f4d4a8}.briefing-radio small{font:10px var(--mono);letter-spacing:.11em;color:#84bbb8}
+.briefing-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.88fr);gap:clamp(14px,3vw,32px);align-items:center;padding:clamp(14px,4vw,38px)}
+.briefing-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;color:#a4f7df;font-weight:750}
+#briefing-progress{color:#9aaaae;font:11px var(--mono);letter-spacing:.1em}
+.briefing-copy h1{color:#e9fff5;font-size:clamp(26px,3.7vw,43px);line-height:1.1;letter-spacing:.035em;margin-bottom:10px}.briefing-copy h1:focus{outline:none}
+.briefing-copy p{font-size:15px;color:#c7dfe1;line-height:1.68}
+#briefing-orders{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:6px}
+#briefing-orders li{display:grid;gap:2px;border-left:2px solid #65c9b3;padding:5px 8px;background:#154c532f;border-radius:0 5px 5px 0;line-height:1.45;font-size:12px;color:#bfd8df}
+#briefing-orders strong{color:#e1fff3;font-size:12px}
+.briefing-feed{position:relative;display:grid;place-items:center;isolation:isolate;min-height:245px;border:1px solid #61c6bc5c;border-radius:12px;overflow:hidden;background:#062431;box-shadow:0 9px 26px #041720a3,inset 0 0 24px #539d9d18}
+.briefing-feed::after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,#041b28e6,transparent 62%);pointer-events:none}
+.briefing-view{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover;opacity:.84}
+.briefing[data-step]:not([data-step="1"]) .briefing-view{opacity:.30}
+.briefing-feed-label{position:absolute;inset:auto auto 14px 15px;display:grid;gap:3px}.briefing-feed-label small,.briefing-objective small{color:#a4ebdc;font:11px var(--mono);letter-spacing:.13em}.briefing-feed-label strong{font-size:20px}
+.briefing-practice{width:100%;min-width:0;text-align:center;padding:7px 8px}.briefing-practice p{min-height:2.6em;color:#d8fff0;font-size:13px;line-height:1.35}
+.briefing-target-area{position:relative;display:grid;place-items:center;height:126px}
+.briefing-target{touch-action:manipulation;display:grid;place-items:center;width:104px;height:104px;padding:0;border:1px dashed #91ffe7c9;border-radius:50%;background:radial-gradient(circle,#73ffe738,#12606838 60%,#0d4d5738);box-shadow:0 0 18px #60f0dd40}
+.briefing-target canvas{display:block;width:100%;height:100%;pointer-events:none}.briefing-target:hover{border-color:#d9fff6}.briefing-target:focus-visible{outline-offset:4px}
+.briefing-impact{position:absolute;inset:0;display:none;place-items:center;pointer-events:none;color:#c5ffee}
+.briefing-target-area[data-hit=true] .briefing-impact{display:grid}.briefing-impact i{position:absolute;width:75px;aspect-ratio:1;border-radius:50%;border:2px solid #baffec;opacity:.23;animation:briefing-wave .75s ease-out both}.briefing-impact i+i{animation-delay:.10s}.briefing-impact b{font-size:20px;letter-spacing:.15em;text-shadow:0 0 12px #72ffee80}
+@keyframes briefing-wave{from{opacity:.9;transform:scale(.42)}to{opacity:0;transform:scale(1.65)}}
+.briefing-objective{display:grid;gap:8px;width:min(84%,280px);padding:14px;border:1px solid #8affdf5c;border-radius:8px;background:#08232ce0;text-align:center}.briefing-objective strong{font-size:clamp(23px,4vw,36px);color:#e5fff7;line-height:1.15}.briefing-objective span{font-size:12px;color:#b7d9d8}
+.briefing-goal-track{height:6px;border-radius:12px;background:#11383e;overflow:hidden}.briefing-goal-track i{display:block;height:100%;background:linear-gradient(90deg,#39a390,#bdffe7)}
+.briefing-return{margin:0 auto 12px;width:min(100%,620px);text-align:left;border-left:2px solid #68d6bc;background:#18585133;border-radius:0 6px 6px 0;padding:6px 10px;color:#cbece7;font-size:12px}.briefing-return b{color:#a2ffdf;margin-right:5px}
+@media(max-width:700px),(max-height:500px) and (orientation:landscape){
+ body[data-screen=briefing] .mast{display:none}
+ .briefing:not([hidden]){display:flex;flex-direction:column}
+ .briefing-layout{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;align-content:center;padding:10px;gap:9px}
+ .briefing-controls,.briefing-radio{flex:none;padding:5px 9px}
+ .briefing-radio button,.briefing-controls button{min-height:42px}
+ .briefing-meta{margin-bottom:6px;font-size:12px}.briefing-copy h1{font-size:24px;margin-bottom:5px}.briefing-copy p{font-size:13px;line-height:1.5}
+ .briefing-feed{min-height:148px}.briefing-target-area{height:104px}.briefing-target{width:86px;height:86px}.briefing-objective{gap:6px;padding:9px}
+ #briefing-orders{margin-top:7px}#briefing-orders li{font-size:11px;padding:3px 6px}
+}
+@media(max-width:550px) and (orientation:portrait){.briefing-layout{grid-template-columns:minmax(0,1fr);align-content:start}.briefing-feed{grid-row:1;min-height:clamp(148px,23dvh,205px)}.briefing[data-step="1"] .briefing-feed{min-height:clamp(145px,32dvh,265px)}}
+@media(max-height:415px) and (orientation:landscape){.briefing-layout{align-content:start}.briefing-feed{min-height:130px}.briefing-objective{width:90%}}
+@media(prefers-reduced-motion:reduce){.briefing-impact i{animation:none}}
 </style></head>
 <body><div class="shell">
 <header class="mast"><div class="brand"><span class="logo" aria-hidden="true"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="14"/><circle cx="20" cy="20" r="8"/><circle cx="20" cy="20" r="2"/><path d="M20 20 33 8M4 20h5m22 0h5M20 4v5m0 22v5"/></svg></span><span><strong>潮汐孵化所</strong><small>TIDAL HATCHERY</small></span></div><div class="mast-mark"><i></i><span id="system-label">深海打捞站 / DOCK 01</span></div><div class="audio-controls"><button class="square sound" id="music" type="button" aria-label="关闭配乐" aria-pressed="false" title="关闭配乐">♫</button><button class="square sound" id="audio" type="button" aria-label="静音" aria-pressed="false" title="静音">◖))</button></div></header>
 <main id="app">
 <section id="home" class="screen home" hidden><div class="home-scene" aria-hidden="true"><canvas id="hero-water"></canvas></div><div class="home-stamp" aria-hidden="true"><span><i></i> INSTRUMENTS ONLINE</span><b>08</b><span>SONAR EXPEDITION</span></div><div class="home-copy"><div class="eyebrow">深海勘探计划 <em>///</em> EXPEDITION 08</div><h1 class="title-art"><span class="title-top">潮汐</span><span class="title-bottom">孵化所</span><svg class="title-sub" viewBox="0 0 126 58" aria-hidden="true"><path class="sub-wake" d="M5 27c8-5 14-5 21 0m-22 8c6-3 10-3 15 0"/><path class="sub-hull" d="M25 28c0-10 14-18 38-18h18c22 0 36 8 36 19S103 48 81 48H63C39 48 25 40 25 28Z"/><path class="sub-fin" d="M25 25 14 18v19l11-6M59 10V5h17l4 5M48 48l-5 5h18l3-5"/><circle cx="55" cy="28" r="7"/><circle cx="80" cy="28" r="7"/><path class="sub-glint" d="m52 26 3-3m22 3 3-3M97 15c5 2 8 4 10 7"/><circle class="sub-bubble" cx="112" cy="8" r="3"/><circle class="sub-bubble" cx="120" cy="3" r="2"/></svg><span class="title-caption" aria-hidden="true">DIVE INTO THE UNKNOWN</span></h1><p>点破奇异的深海生物，孵化伙伴、拓展编队，一起探索更深的海。</p><div class="actions"><button class="primary" data-action="start">开始游戏 <span>↘</span></button><button class="secondary" data-action="lab">研究站</button><button class="plain" data-action="cal">校准场 ›</button><button id="new-game-trigger" class="plain new-game" data-action="new-game">新游戏</button></div></div><div class="home-bar"><div><small>已通关 / ROUTE</small><strong id="home-sector">0 / 10</strong></div><div><small>已完成航次</small><strong id="home-runs">00</strong></div><div><small>永久研究</small><strong id="home-invested">00</strong></div><span id="home-duration">单指操作 · 25 秒一航次</span></div></section>
+<section id="briefing" class="screen briefing" data-step="1" hidden aria-labelledby="briefing-title">
+ <header class="briefing-radio"><div><i aria-hidden="true"></i><span>首航通讯</span><small>DOCK RADIO · 01</small></div><button type="button" class="plain" data-action="brief-skip">跳过引导</button></header>
+ <div class="briefing-layout">
+  <div class="briefing-copy">
+   <div class="briefing-meta"><span>领航员 · 澜</span><span id="briefing-progress"></span></div>
+   <h1 id="briefing-title" tabindex="-1"></h1>
+   <p id="briefing-line"></p>
+   <ol id="briefing-orders" hidden></ol>
+  </div>
+  <div class="briefing-feed">
+   <img id="briefing-view" class="briefing-view" alt="" aria-hidden="true">
+   <div id="briefing-preview" class="briefing-feed-label"><small>潜航镜头 · 01</small><strong>荧光浅湾</strong></div>
+   <div id="briefing-practice" class="briefing-practice" hidden>
+    <div id="briefing-target-area" class="briefing-target-area">
+     <button id="briefing-target" type="button" class="briefing-target" data-action="brief-fire" aria-label="点击发光海葡萄，试射声呐"><canvas id="briefing-specimen" width="108" height="108" aria-hidden="true"></canvas></button>
+     <div class="briefing-impact" aria-hidden="true"><i></i><i></i><b>命中</b></div>
+    </div>
+    <p id="briefing-feedback" role="status">练习不计时 · 点一下发光海葡萄</p>
+   </div>
+   <div class="briefing-objective" id="briefing-objective" hidden><small>首关 · 荧光浅湾</small><strong id="briefing-goal"></strong><div class="briefing-goal-track" aria-hidden="true"><i></i></div><span>打满局内进度条即通关</span></div>
+  </div>
+ </div>
+ <footer class="briefing-controls"><button id="briefing-back" type="button" class="plain" data-action="brief-back">返回大厅</button><button id="briefing-next" type="button" class="primary" data-action="brief-next">继续通讯 ↘</button></footer>
+</section>
 <section id="stages" class="screen stages" hidden aria-label="下潜关卡选择">
  <header class="stage-route-head"><div><div class="eyebrow">DIVE ROUTE <em>///</em> 深海勘探</div><h1>选择关卡</h1><p id="stage-route-note"></p></div><div class="route-meters"><div><small>已通关</small><strong id="stage-count">0 / 10</strong></div><div><small>◆ 珍珠</small><strong id="stage-wallet">0</strong></div></div></header>
  <div class="stage-list" id="stage-list"></div>
@@ -549,10 +616,11 @@
   const SPECIES_HP=Object.fromEntries(STAGES.flatMap(s=>s.extra?[[s.kind,s.hp],[s.extra,Math.max(2,s.hp-2)]]:[[s.kind,s.hp]]));
   const DEPTH_NAMES=['浅海','中海','深海'];
   function scoreDive({broken=0,thick=0}){return broken+thick*2;}
-  const newSave=()=>({version:8,seenSpecimens:{},cash:0,points:0,runs:0,pods:0,opened:0,tutorialDone:false,tutorialTarget:null,invested:0,best:STAGES.map(()=>0),cleared:STAGES.map(()=>false),bossDefeated:STAGES.map(()=>false),unlocked:0,selected:0,equipped:[],levels:Object.fromEntries(Object.keys(RESEARCH).map(k=>[k,0])),crew:Object.fromEntries(Object.keys(CREW).map(k=>[k,0])),fragments:Object.fromEntries(Object.keys(CREW).map(k=>[k,0])),muted:false,musicOff:false});
+  const newSave=()=>({version:8,introSeen:false,seenSpecimens:{},cash:0,points:0,runs:0,pods:0,opened:0,tutorialDone:false,tutorialTarget:null,invested:0,best:STAGES.map(()=>0),cleared:STAGES.map(()=>false),bossDefeated:STAGES.map(()=>false),unlocked:0,selected:0,equipped:[],levels:Object.fromEntries(Object.keys(RESEARCH).map(k=>[k,0])),crew:Object.fromEntries(Object.keys(CREW).map(k=>[k,0])),fragments:Object.fromEntries(Object.keys(CREW).map(k=>[k,0])),muted:false,musicOff:false});
   const num=(v,max)=>Number.isFinite(v)?Math.max(0,Math.min(max,Math.floor(v))):0;
   function load(raw){
     const s=newSave();let d;try{d=JSON.parse(raw);}catch{return s;} if(!d||typeof d!=='object')return s;
+    s.introSeen=d.introSeen===true;
     for(const k of ['cash','runs','opened'])s[k]=num(d[k],100000000);
     s.points=d.version>=2?num(d.points,100000000):Math.min(5,s.runs);
     for(const [key,r] of Object.entries(RESEARCH))s.levels[key]=num(d.levels?.[key],r.cost.length);
@@ -1569,7 +1637,7 @@ window.TidalCrewArt=(()=>{
   let time=0,lastFrame=null,fx=0,shake=0,pulses=[],shards=[],labels=[],sparks=[],noticeUntil=0,framePending=false;
   let specimenPreviews={},v=null,hv=null,selectedNode=null,stageOrigin='home',crewFx=[],devices=[],demoKey=null,lastNodeTap=null,pressedTreeNode=null;
   const renderedTreeStates=new Map();
-  let treeRaster=null;
+  let treeRaster=null,briefStep=0,briefHit=false,briefTarget=null;
   const VFX=window.TidalCrewArt;
   const portraits=Object.fromEntries(Object.keys(CREW).map(k=>{const img=new Image();img.src=window.TIDAL_INLINE_PORTRAITS[k];return [k,img];}));
   const pad=n=>String(n).padStart(2,'0');
@@ -1586,12 +1654,13 @@ window.TidalCrewArt=(()=>{
   function selectScreen(next){
     const before=screen();if(before==='lab'&&next!=='lab')resetTreeInput();mode=next;const here=screen();document.body.setAttribute('data-screen',here);canvas.dataset.sonarCursor=next==='run'||next==='cal'&&!demoKey?'active':'inactive';
     if(next==='run')lastFrame=null;
-    for(const id of ['home','stages','field','result','lab'])$(id).hidden=id!==here;
-    write('system-label',{home:'深海打捞站 / DOCK 01',field:mode==='cal'?'设备校准 / CALIBRATION':'下潜作业 / ACTIVE DIVE',stages:'下潜路线 / STAGE SELECT',result:'返航日志 / DIVE DEBRIEF',lab:'研究站 / DIVE LAB'}[here]);
+    for(const id of ['home','briefing','stages','field','result','lab'])$(id).hidden=id!==here;
+    write('system-label',{home:'深海打捞站 / DOCK 01',briefing:'首航通讯 / DOCK RADIO',field:mode==='cal'?'设备校准 / CALIBRATION':'下潜作业 / ACTIVE DIVE',stages:'下潜路线 / STAGE SELECT',result:'返航日志 / DIVE DEBRIEF',lab:'研究站 / DIVE LAB'}[here]);
     if(here==='home'){write('home-sector',saved.cleared.filter(Boolean).length+' / '+STAGES.length);write('home-runs',pad(saved.runs));write('home-invested',pad(saved.invested));write('home-duration',T.config(saved).duration+' 秒一航次');}
     if(here==='lab'){if(before!==here)selectedNode=null;lastNodeTap=null;renderLab();}
     syncMusic();
     if(here==='stages')renderStages();
+    if(here==='briefing')renderBriefing();
     if(here==='result')renderResult();
     if(here==='field')renderField();
     if(before!==here){
@@ -1608,7 +1677,7 @@ window.TidalCrewArt=(()=>{
     write('scope-mode',demoKey?'SKILL SHOWCASE':cal?'CALIBRATION':mode==='pause'?'PAUSED':'巡航潮');
     $('pause').hidden=mode!=='run';$('extract').hidden=mode!=='run';$('calibration').hidden=!cal||!!demoKey;$('crew-demo-tools').hidden=!demoKey;$('field-bottom').hidden=!!demoKey;
     $('aim-hint').hidden=mode!=='run'||run.shots>0;
-    $('aim-hint').textContent=cfg.autofire?'自动声呐已开启 · 鼠标瞄准 / 手指按住':run.sector===0?'点破海葡萄，在倒计时内达标':'厚壳需要多次命中 · 也可用声呐连锁';
+    $('aim-hint').textContent=cfg.autofire?'自动声呐已开启 · 鼠标瞄准 / 手指按住':!cal&&run.sector===0?`点发光海葡萄 · ${run.duration} 秒内打到 ${STAGES[0].goal} 分`:'厚壳需要多次命中 · 也可用声呐连锁';
     const overlay=$('overlay');overlay.hidden=mode!=='pause';
     if(mode==='pause')overlay.innerHTML=`<div class="pause-card"><div class="eyebrow">DIVE PAUSED</div><h2>航次已暂停</h2><p>${reachedGoal()?'目标已达成，返航仍算通关。':'目标尚未达成，返航后结算已有收益；击破 8 个可获得生态舱和研究点。'}</p><div class="actions"><button class="primary" data-action="resume">继续打捞</button><button class="secondary" data-action="settle">返航</button></div></div>`;else overlay.innerHTML='';
     for(const b of $$('[data-cal]'))b.setAttribute('aria-pressed',String(b.dataset.cal===bench));updateHud();
@@ -1617,7 +1686,7 @@ window.TidalCrewArt=(()=>{
   function renderStages(focus){
     const list=$('stage-list'),count=saved.cleared.filter(Boolean).length;
     write('stage-wallet',saved.cash);write('stage-count',count+' / '+STAGES.length);
-    write('stage-route-note',count===STAGES.length?'全线通关 · 可重复挑战任一关卡':'每关 '+T.config(saved).duration+' 秒。通关后，可用珍珠解锁下一关。');
+    write('stage-route-note',count===STAGES.length?'全线通关 · 可重复挑战任一关卡':'每关 '+T.config(saved).duration+' 秒。倒计时内打满分数进度条即可通关，再用珍珠解锁下一关。');
     list.innerHTML=STAGES.map((stage,i)=>{
       const gate=T.permit(saved,i),species=TYPES[stage.kind],status=saved.cleared[i]?'已通关':gate.opened?'未通关':'未解锁';
       const lockState=gate.opened?'open':gate.ready?'available':'locked';
@@ -1627,16 +1696,54 @@ window.TidalCrewArt=(()=>{
     }).join('');
     if(focus!==undefined)list.querySelector('[data-dive="'+focus+'"]')?.focus();
   }
-  function chooseStage(){stageOrigin=mode;selectScreen('stages');}
+  const briefLines=[
+    ['收到请回答','这里是潮汐孵化所，我是领航员澜。外海的航标灭了，我们得先去荧光浅湾打捞珍珠，升级设备，才能一关一关潜得更深。'],
+    ['先听一声回响','用鼠标点击或手指轻点发光的海葡萄。声呐会打到附近的目标；发射后，等声呐回充再点。'],
+    ['去荧光浅湾','试射成功。记住：不是要清空整片海，把分数进度条打满就行。']
+  ];
+  function renderBriefing(){
+    const stage=STAGES[0],trial=briefStep===1,final=briefStep===2,next=$('briefing-next');
+    $('briefing').dataset.step=String(briefStep+1);
+    write('briefing-title',briefLines[briefStep][0]);write('briefing-line',briefLines[briefStep][1]);
+    write('briefing-progress','0'+(briefStep+1)+' / 03');
+    if(!$('briefing-view').hasAttribute?.('src'))$('briefing-view').src=window.TidalStageArt[stage.kind];
+    $('briefing-preview').hidden=briefStep!==0;$('briefing-practice').hidden=!trial;$('briefing-objective').hidden=!final;
+    $('briefing-orders').hidden=!final;
+    if(final){
+      write('briefing-goal',`${T.config(saved).duration} 秒 · ${stage.goal} 分`);
+      $('briefing-orders').innerHTML='<li><strong>达标就通关</strong><span>每击破一个海葡萄得 1 分，达标后可继续打捞，也可立即返航。</span></li><li><strong>返航就变强</strong><span>未达标也能结算。去研究站用珍珠和研究点永久加点，用生态舱孵化自动作战的伙伴。</span></li><li><strong>解锁更深海域</strong><span>通关后，用珍珠解锁下一关。</span></li>';
+    }
+    if(trial){
+      briefTarget=T.spawn(stage.kind,54,54);briefHit=false;$('briefing-target').hidden=false;$('briefing-target-area').dataset.hit='false';
+      const sample=$('briefing-specimen').getContext('2d');
+      if(sample){sample.clearRect(0,0,108,108);A.rockArt(sample,briefTarget,1,{static:true,scale:1.55});}
+      write('briefing-feedback','练习不计时 · 点一下发光海葡萄');
+    }
+    next.disabled=trial&&!briefHit;write('briefing-next',trial?'完成试射后继续':final?'选择关卡 ↘':'开始试射 ↘');
+    write('briefing-back',briefStep?'上一步':'返回大厅');
+  }
+  function stepBriefing(step){briefStep=step;renderBriefing();$(step===1?'briefing-target':'briefing-title').focus({preventScroll:true});}
+  function fireBriefing(){
+    if(mode!=='briefing'||briefStep!==1||briefHit)return;
+    const hit=T.shoot([briefTarget],54,54,T.config(saved,'base'),0,1);
+    if(!hit.broken.length)return;
+    briefHit=true;$('briefing-target').hidden=true;$('briefing-target-area').dataset.hit='true';
+    write('briefing-feedback','漂亮，海葡萄破壳了！正式下潜时，这样就能得分。');
+    $('briefing-next').disabled=false;write('briefing-next','听取首航任务 ↘');$('briefing-next').focus({preventScroll:true});
+    play('shot',{n:hit.broken.length,hit:hit.hit});
+  }
+  function endBriefing(){saved.introSeen=true;persist();chooseStage();}
+  function chooseStage(){stageOrigin=mode==='briefing'?'home':mode;selectScreen('stages');}
   function backFromStages(){selectScreen(stageOrigin);}
   function renderResult(){
     const r=lastResult,s=STAGES[r.sector];
+    const firstReturn=r.firstReturn?`<p class="briefing-return"><b>领航员 · 澜</b> ${r.reached?'干得好！先去研究站把打捞收益变成永久升级，再回选择关卡解锁下一片海域。':'今天的打捞没有白费。先去研究站看看能升什么，下次回来试着打满目标进度。'}</p>`:'';
     const progress=Math.max(0,Math.min(100,r.score/s.goal*100)),over=Math.max(0,(r.score-s.goal)/s.goal*100),surge=Math.max(0,Math.min(1,over/100));
     const surgeTier=over>=300?'300':over>=100?'100':over>=50?'50':'';
     const headline=r.reached?`恭喜通关「${s.name}」`:'未能通过本关卡';
     const visual=`--progress:${progress}%;--surge:${surge};--over-target:${Math.min(400,Math.round(over))}%`;
     const scoreLabel=r.reached?`${r.score} / ${s.goal} 分 · 超越目标 ${Math.round(over)}%`:`${r.score} / ${s.goal} 分 · ${Math.floor(progress)}%`;
-    $('result').innerHTML=`<div class="result-head"><div><div class="eyebrow">DIVE DEBRIEF <em>///</em> 航次 ${pad(saved.runs)}</div><h1>返航清点</h1><p>${s.name} · ${r.broken} 次破壳 · 厚壳 ${r.thick} · 单发最佳 ×${r.combo}${r.extraPod?' · 筛查额外回收生态舱':''}${r.early?' · 提前返航：基础珍珠按进度折算，击破 8 个可获生态舱和研究点':''}</p></div><span class="result-badge">${r.reached?'通关成功':'未通关'} · ${r.score} / ${s.goal} 分</span></div><div class="stats"><div class="stat"><strong>+${r.pearls}</strong><small>珍珠</small></div><div class="stat"><strong>+${r.points}</strong><small>研究点</small></div><div class="stat"><strong>+${r.pods}</strong><small>生态舱</small></div><div class="stat"><strong>${r.score}</strong><small>打捞评分</small></div></div><div class="result-body ${r.reached?'is-clear':'is-failed'}"><h2 class="result-verdict">${headline}</h2><div class="score-progress ${r.reached?'score-clear':'score-failed'} ${surgeTier?'score-surge-'+surgeTier:''}" style="${visual}" role="progressbar" aria-label="${s.name}分数进度" aria-valuemin="0" aria-valuemax="${s.goal}" aria-valuenow="${Math.min(s.goal,r.score)}"><div class="score-track"><i class="score-fill"></i>${r.reached?'<i class="score-waterline" aria-hidden="true"></i>':''}</div><div class="score-caption"><strong>${scoreLabel}</strong><span>目标 ${s.goal} 分</span></div></div><div class="actions result-actions"><div class="result-lab-entry"><button data-action="lab" class="primary result-lab-button"><span class="result-lab-icon" aria-hidden="true">✧</span><span class="result-lab-copy"><strong>进入研究站</strong><small>升级加点 · 伙伴配置</small></span><span class="result-lab-arrow" aria-hidden="true">↗</span></button></div><button data-action="start" class="secondary result-secondary">选择关卡 <span aria-hidden="true">↗</span></button><button data-action="home" class="plain result-home">返回大厅</button></div></div>`;
+    $('result').innerHTML=`<div class="result-head"><div><div class="eyebrow">DIVE DEBRIEF <em>///</em> 航次 ${pad(saved.runs)}</div><h1>返航清点</h1><p>${s.name} · ${r.broken} 次破壳 · 厚壳 ${r.thick} · 单发最佳 ×${r.combo}${r.extraPod?' · 筛查额外回收生态舱':''}${r.early?' · 提前返航：基础珍珠按进度折算，击破 8 个可获生态舱和研究点':''}</p></div><span class="result-badge">${r.reached?'通关成功':'未通关'} · ${r.score} / ${s.goal} 分</span></div><div class="stats"><div class="stat"><strong>+${r.pearls}</strong><small>珍珠</small></div><div class="stat"><strong>+${r.points}</strong><small>研究点</small></div><div class="stat"><strong>+${r.pods}</strong><small>生态舱</small></div><div class="stat"><strong>${r.score}</strong><small>打捞评分</small></div></div><div class="result-body ${r.reached?'is-clear':'is-failed'}"><h2 class="result-verdict">${headline}</h2><div class="score-progress ${r.reached?'score-clear':'score-failed'} ${surgeTier?'score-surge-'+surgeTier:''}" style="${visual}" role="progressbar" aria-label="${s.name}分数进度" aria-valuemin="0" aria-valuemax="${s.goal}" aria-valuenow="${Math.min(s.goal,r.score)}"><div class="score-track"><i class="score-fill"></i>${r.reached?'<i class="score-waterline" aria-hidden="true"></i>':''}</div><div class="score-caption"><strong>${scoreLabel}</strong><span>目标 ${s.goal} 分</span></div></div>${firstReturn}<div class="actions result-actions"><div class="result-lab-entry"><button data-action="lab" class="primary result-lab-button"><span class="result-lab-icon" aria-hidden="true">✧</span><span class="result-lab-copy"><strong>进入研究站</strong><small>升级加点 · 伙伴配置</small></span><span class="result-lab-arrow" aria-hidden="true">↗</span></button></div><button data-action="start" class="secondary result-secondary">选择关卡 <span aria-hidden="true">↗</span></button><button data-action="home" class="plain result-home">返回大厅</button></div></div>`;
   }
 
   const treeItems=T.TREE_LAYOUT,TREE_WIDTH=2200,TREE_HEIGHT=2100;
@@ -1943,9 +2050,10 @@ window.TidalCrewArt=(()=>{
   function backToCrew(){const key=demoKey;demoKey=null;clearField();run=null;cfg=T.config(saved);tab='crew';selectScreen('lab');$('lab-content').querySelector(`[data-demo-crew="${key}"]`)?.focus();}
   function finish(){
     if(!locked()||!run)return;
+    const firstReturn=saved.introSeen&&run.sector===0&&saved.runs===0&&(run.broken>0||run.bossKills>0);
     lastResult=T.settle(saved,run.sector,run,run.broken>0||run.bossKills>0||reachedGoal());
     if(!lastResult){lastResult={sector:run.sector,score:T.scoreDive(run),broken:run.broken,thick:run.thick,combo:run.combo,pearls:0,pods:0,points:0,reached:false};}
-    lastResult.pods+=run.bossPods;lastResult.points+=run.bossPoints;
+    lastResult.firstReturn=firstReturn;lastResult.pods+=run.bossPods;lastResult.points+=run.bossPoints;
     persist();clearField();run=null;tab='research';play('splash',{direction:'surface'});play('result');selectScreen('result');
   }
   // Visual-only budgets keep mass chain reactions from overwhelming the renderer.
@@ -2141,7 +2249,7 @@ window.TidalCrewArt=(()=>{
   document.addEventListener('keydown',()=>{if(!saved.muted)Audio.wake();},{capture:true});
   $('pause').addEventListener('click',pause);$('extract').addEventListener('click',()=>{if(mode==='run')finish();});
   document.addEventListener('visibilitychange',()=>{lastFrame=null;if(document.hidden)pause();else if(mode==='home'||mode==='run'||mode==='cal')scheduleFrame();syncMusic();});
-  window.addEventListener('keydown',e=>{if(confirmingNewGame){if(e.key==='Escape'){e.preventDefault();closeNewGame();}else if(e.key==='Tab'){const first=$('cancel-new-game'),last=$('confirm-new-game');if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}return;}if(e.key!=='Escape')return;if(mode==='run')pause();else if(mode==='pause')selectScreen('run');else if(mode==='cal'&&demoKey)backToCrew();else if(mode==='stages')backFromStages();else if(mode==='lab'&&selectedNode)closeTreeDetail();else if(mode==='cal'||mode==='lab')home();});
+  window.addEventListener('keydown',e=>{if(confirmingNewGame){if(e.key==='Escape'){e.preventDefault();closeNewGame();}else if(e.key==='Tab'){const first=$('cancel-new-game'),last=$('confirm-new-game');if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}return;}if(e.key!=='Escape')return;if(mode==='run')pause();else if(mode==='pause')selectScreen('run');else if(mode==='cal'&&demoKey)backToCrew();else if(mode==='briefing')home();else if(mode==='stages')backFromStages();else if(mode==='lab'&&selectedNode)closeTreeDetail();else if(mode==='cal'||mode==='lab')home();});
   function uiBurst(button){const box=button.getBoundingClientRect(),el=document.createElement('span');el.className='ui-burst';el.style.left=(box.left+box.width/2)+'px';el.style.top=(box.top+box.height/2)+'px';document.body.appendChild(el);setTimeout(()=>el.remove(),700);}
   const labContent=$('lab-content');
   const treeViewport=e=>mode==='lab'&&tab==='research'?e.target?.closest?.('#tree-scroll'):null;
@@ -2259,7 +2367,13 @@ window.TidalCrewArt=(()=>{
         if(mode==='home'&&confirmingNewGame){
           closeNewGame();hatchJob=null;hatchSummary=null;clearTimeout(hatchSummaryTimer);hatchSummaryTimer=null;saved=T.newSave();crewSort='rarity';crewOwnedOnly=false;selectedNode=null;tab='research';persist();audioState();home();syncMusic();toast(storeOK?'已开始新游戏 · 原存档已清除':'当前浏览器无法保存，新游戏未能写入存档');
         }break;
-      case 'start':if(['home','lab','result'].includes(mode))chooseStage();break;
+      case 'start':
+        if(mode==='home'&&!saved.introSeen){briefStep=0;selectScreen('briefing');}
+        else if(['home','lab','result'].includes(mode))chooseStage();break;
+      case 'brief-back':if(mode==='briefing'){if(briefStep>0)stepBriefing(briefStep-1);else home();}break;
+      case 'brief-skip':if(mode==='briefing')endBriefing();break;
+      case 'brief-next':if(mode==='briefing'&&(briefStep!==1||briefHit)){if(briefStep===2)endBriefing();else stepBriefing(briefStep+1);}break;
+      case 'brief-fire':fireBriefing();break;
       case 'back-stages':if(mode==='stages')backFromStages();break;
       case 'lab':if(!locked()){tab='research';selectScreen('lab');}break;
       case 'home':if(!locked())home();break;
